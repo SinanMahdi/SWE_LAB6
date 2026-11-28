@@ -15,11 +15,7 @@ void main() {
   setUp(() => auth = MockAuthRepository());
 
   Future<void> pumpApp(WidgetTester tester) async {
-    final services = AppServices(
-      doctors: MockDoctorRepository(),
-      hospitals: MockHospitalRepository(),
-      session: SessionController(auth, MemorySessionStore()),
-    );
+    final services = testServices(session: SessionController(auth, MemorySessionStore()));
     await tester.pumpWidget(AppScope(services: services, child: const HealthFinderApp()));
     await tester.pumpAndSettle();
   }

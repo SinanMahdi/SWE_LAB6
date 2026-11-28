@@ -2,26 +2,36 @@ import 'package:flutter/material.dart';
 import 'package:healthfinder/core/app_scope.dart';
 import 'package:healthfinder/screens/doctor_search_screen.dart';
 import 'package:healthfinder/screens/hospital_search_screen.dart';
+import 'package:healthfinder/screens/my_appointments_screen.dart';
 
 /// One button on the home menu. New modules add an entry to [_menu].
 class _MenuEntry {
-  const _MenuEntry(this.label, this.icon, this.builder);
+  const _MenuEntry(this.label, this.icon, this.builder, {this.requiresLogin = false});
 
   final String label;
   final IconData icon;
   final WidgetBuilder builder;
+  final bool requiresLogin;
 }
 
 final List<_MenuEntry> _menu = [
   _MenuEntry('Look for Doctor', Icons.person_search, (_) => const DoctorSearchScreen()),
   _MenuEntry('Look for Hospital', Icons.local_hospital_outlined,
       (_) => const HospitalSearchScreen()),
+  _MenuEntry('My Appointments', Icons.event_note, (_) => const MyAppointmentsScreen(),
+      requiresLogin: true),
 ];
 
 class StartScreen extends StatelessWidget {
   const StartScreen({super.key});
 
   void _open(BuildContext context, _MenuEntry entry) {
+    if (entry.requiresLogin && !AppScope.of(context).session.isLoggedIn) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please log in to use this feature.')),
+      );
+      return;
+    }
     Navigator.push(context, MaterialPageRoute(builder: entry.builder));
   }
 

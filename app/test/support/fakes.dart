@@ -1,3 +1,4 @@
+import 'package:healthfinder/core/app_scope.dart';
 import 'package:healthfinder/core/session.dart';
 import 'package:healthfinder/models/app_user.dart';
 import 'package:healthfinder/repositories/appointment_repository.dart';
@@ -29,3 +30,17 @@ class MemorySessionStore implements SessionStore {
 const demoUser = AppUser(id: 1, name: 'Demo Patient', phone: '01712345678');
 
 class MockAppointmentRepository extends Mock implements AppointmentRepository {}
+
+/// AppServices made of mocks; pass only the ones a test cares about.
+AppServices testServices({
+  DoctorRepository? doctors,
+  HospitalRepository? hospitals,
+  SessionController? session,
+  AppointmentRepository? appointments,
+}) =>
+    AppServices(
+      doctors: doctors ?? MockDoctorRepository(),
+      hospitals: hospitals ?? MockHospitalRepository(),
+      session: session ?? SessionController(MockAuthRepository(), MemorySessionStore()),
+      appointments: appointments ?? MockAppointmentRepository(),
+    );

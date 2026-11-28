@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:healthfinder/core/api_client.dart';
 import 'package:healthfinder/core/session.dart';
+import 'package:healthfinder/repositories/appointment_repository.dart';
 import 'package:healthfinder/repositories/auth_repository.dart';
 import 'package:healthfinder/repositories/doctor_repository.dart';
 import 'package:healthfinder/repositories/hospital_repository.dart';
@@ -12,6 +13,7 @@ class AppServices {
     required this.doctors,
     required this.hospitals,
     required this.session,
+    required this.appointments,
   });
 
   factory AppServices.live(String baseUrl) {
@@ -22,12 +24,14 @@ class AppServices {
       doctors: ApiDoctorRepository(api),
       hospitals: ApiHospitalRepository(api),
       session: session,
+      appointments: ApiAppointmentRepository(api),
     );
   }
 
   final DoctorRepository doctors;
   final HospitalRepository hospitals;
   final SessionController session;
+  final AppointmentRepository appointments;
 }
 
 /// Makes [AppServices] available to every screen (simple dependency injection).

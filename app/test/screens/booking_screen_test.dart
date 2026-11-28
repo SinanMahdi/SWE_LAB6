@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:healthfinder/core/api_client.dart';
 import 'package:healthfinder/core/app_scope.dart';
-import 'package:healthfinder/core/session.dart';
 import 'package:healthfinder/models/appointment.dart';
 import 'package:healthfinder/models/doctor_model.dart';
 import 'package:healthfinder/screens/booking_screen.dart';
@@ -28,12 +27,7 @@ void main() {
 
   Future<void> pump(WidgetTester tester) async {
     await tester.pumpWidget(AppScope(
-      services: AppServices(
-        doctors: MockDoctorRepository(),
-        hospitals: MockHospitalRepository(),
-        session: SessionController(MockAuthRepository(), MemorySessionStore()),
-        appointments: appointments,
-      ),
+      services: testServices(appointments: appointments),
       child: MaterialApp(home: BookingScreen(doctor: Doctor.fromJson(doctorJson))),
     ));
     await tester.pumpAndSettle();

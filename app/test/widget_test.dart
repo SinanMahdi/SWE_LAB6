@@ -13,11 +13,7 @@ void main() {
     await session.restore();
 
     await tester.pumpWidget(AppScope(
-      services: AppServices(
-        doctors: MockDoctorRepository(),
-        hospitals: MockHospitalRepository(),
-        session: session,
-      ),
+      services: testServices(session: session),
       child: const HealthFinderApp(),
     ));
 
