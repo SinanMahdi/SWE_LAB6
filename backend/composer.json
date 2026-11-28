@@ -1,0 +1,33 @@
+{
+    "name": "healthfinder/backend",
+    "description": "REST API for HealthFinder: doctor and hospital directory, accounts, appointments, payments and notifications",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.2",
+        "ext-json": "*",
+        "ext-pdo": "*"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^11.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "HealthFinder\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "HealthFinder\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit --testsuite unit",
+        "test:all": "phpunit",
+        "migrate": "php bin/migrate.php",
+        "serve": "php -S localhost:8000 -t public public/index.php"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}
