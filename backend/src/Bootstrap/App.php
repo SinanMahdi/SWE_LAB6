@@ -64,12 +64,12 @@ final class App
         $appointmentService = new AppointmentService($doctors, $appointments, $clock, $events);
         (new AppointmentController($appointmentService))->register($router);
 
-        $payments = new PaymentService($appointments, new PdoPaymentRepository($pdo), PaymentGatewayFactory::sandbox(), $clock);
+        $payments = new PaymentService($appointments, new PdoPaymentRepository($pdo), PaymentGatewayFactory::sandbox(), $clock, $events);
         (new PaymentController($payments))->register($router);
 
         $notifications = new PdoNotificationRepository($pdo);
         $sms = new LogSmsSender($config['storage_dir'] . '/logs/sms.log');
-        foreach (['appointment.booked', 'appointment.cancelled'] as $event) {
+        foreach (['appointment.booked', 'appointment.cancelled', 'payment.completed'] as $event) {
             $events->subscribe($event, new InAppNotifier($notifications));
             $events->subscribe($event, new SmsNotifier($users, $sms));
         }

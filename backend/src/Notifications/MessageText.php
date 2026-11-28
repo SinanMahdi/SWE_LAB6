@@ -7,6 +7,8 @@ namespace HealthFinder\Notifications;
 use HealthFinder\Appointments\AppointmentBooked;
 use HealthFinder\Appointments\AppointmentCancelled;
 use HealthFinder\Events\DomainEvent;
+use HealthFinder\Payments\Money;
+use HealthFinder\Payments\PaymentCompleted;
 
 /** Patient-facing wording for each event, shared by every channel. */
 final class MessageText
@@ -25,6 +27,14 @@ final class MessageText
 
             return [$a->patientId, "Serial {$a->serial} cancelled",
                 "Your serial with {$a->doctorName} on {$a->date} was cancelled."];
+        }
+        if ($event instanceof PaymentCompleted) {
+            $a = $event->appointment;
+            $p = $event->payment;
+
+            return [$a->patientId, 'Payment received',
+                'Tk ' . Money::format($p->amountPoisha) . " paid by {$p->method} for serial {$a->serial}"
+                    . " with {$a->doctorName} (ref {$p->reference})."];
         }
 
         return null;

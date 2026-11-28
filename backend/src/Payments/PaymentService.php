@@ -7,6 +7,7 @@ namespace HealthFinder\Payments;
 use DateTimeImmutable;
 use HealthFinder\Appointments\Appointment;
 use HealthFinder\Appointments\AppointmentRepository;
+use HealthFinder\Events\EventDispatcher;
 use HealthFinder\Shared\BusinessRuleException;
 use HealthFinder\Shared\Clock;
 use HealthFinder\Shared\NotFoundException;
@@ -18,6 +19,7 @@ final class PaymentService
         private readonly PaymentRepository $payments,
         private readonly PaymentGatewayFactory $gateways,
         private readonly Clock $clock,
+        private readonly EventDispatcher $events = new EventDispatcher(),
     ) {
     }
 
@@ -53,6 +55,9 @@ final class PaymentService
             throw new BusinessRuleException('PAYMENT_DECLINED', $result->message ?? 'Payment was declined.');
         }
         $this->appointments->updateStatus($appointment->id, Appointment::CONFIRMED);
+        if ($result->status === 'paid') {
+            $this->events->dispatch(new PaymentCompleted($appointment->withStatus(Appointment::CONFIRMED), $payment));
+        }
 
         return $payment;
     }
