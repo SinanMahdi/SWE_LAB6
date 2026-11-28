@@ -1,0 +1,31 @@
+# Schemathesis settings for HealthFinder's API contract tests.
+# Schemathesis reads backend/public/openapi.yaml and generates requests
+# (valid, invalid and chained through OpenAPI links) against a running API:
+#
+#   st run backend/public/openapi.yaml --url http://127.0.0.1:8000 \
+#          -H "Authorization: Bearer <token of a test user>"
+#
+# Every exception below is a deliberate decision, with the reason.
+
+seed = 7
+
+[generation]
+max-examples = 40
+
+# A schema cannot express our cross-field and state rules (the district must
+# belong to the chosen division, a phone can register only once, booking rules
+# such as CHAMBER_CLOSED or DAY_FULL), so many schema-valid requests are
+# correctly refused with 409/422. Invalid requests are still checked.
+[checks.positive_data_acceptance]
+enabled = false
+
+# QUERY is a new HTTP method. PHP's built-in dev server answers it itself with
+# an HTML 501 before index.php runs. Every other unexpected method is still
+# sent and must get 405 with an Allow header.
+[phases.coverage]
+unexpected-methods = ["get", "put", "post", "delete", "options", "patch", "trace"]
+
+# Logging out would revoke the token that the rest of the run uses.
+[[operations]]
+include-operation-id = "logout"
+enabled = false
