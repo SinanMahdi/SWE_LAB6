@@ -4,12 +4,16 @@ declare(strict_types=1);
 
 namespace HealthFinder\Directory;
 
+use HealthFinder\Database\Database;
 use PDO;
 
 final class PdoDoctorRepository implements DoctorRepository
 {
-    public function __construct(private readonly PDO $pdo)
+    private readonly PDO $pdo;
+
+    public function __construct(?PDO $pdo = null)
     {
+        $this->pdo = $pdo ?? Database::getInstance()->connection();
     }
 
     public function search(SearchCriteria $criteria): Page

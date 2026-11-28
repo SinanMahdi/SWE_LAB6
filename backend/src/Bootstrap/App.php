@@ -11,7 +11,7 @@ use HealthFinder\Auth\AuthController;
 use HealthFinder\Auth\AuthService;
 use HealthFinder\Auth\PdoTokenRepository;
 use HealthFinder\Auth\PdoUserRepository;
-use HealthFinder\Database\ConnectionFactory;
+use HealthFinder\Database\Database;
 use HealthFinder\Directory\DirectoryController;
 use HealthFinder\Directory\PdoDoctorRepository;
 use HealthFinder\Directory\PdoHospitalRepository;
@@ -40,7 +40,7 @@ final class App
     /** @param array<string, mixed> $config */
     public static function create(array $config, ?PDO $pdo = null): Kernel
     {
-        [$router, $auth] = self::build($config, $pdo ?? ConnectionFactory::create($config['db']));
+        [$router, $auth] = self::build($config, $pdo ?? Database::getInstance($config['db'])->connection());
 
         return new Kernel($router, $auth, $config['cors_origin']);
     }
@@ -64,7 +64,7 @@ final class App
         ]));
 
         // --- modules ---------------------------------------------------
-        $doctors = new PdoDoctorRepository($pdo);
+        $doctors = new PdoDoctorRepository();
         $hospitals = new PdoHospitalRepository($pdo);
         (new DirectoryController($doctors, $hospitals))->register($router);
 
