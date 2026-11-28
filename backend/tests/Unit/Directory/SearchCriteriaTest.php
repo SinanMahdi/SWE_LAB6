@@ -57,6 +57,8 @@ final class SearchCriteriaTest extends TestCase
         yield 'page zero' => [['page' => '0'], 'page'];
         yield 'page not a number' => [['page' => 'two'], 'page'];
         yield 'perPage above 50' => [['perPage' => '51'], 'perPage'];
+        // Schemathesis: page=461168601842738792 overflowed OFFSET into a float -> 500
+        yield 'page beyond 10000' => [['page' => '461168601842738792'], 'page'];
     }
 
     /** @param array<string, string> $query */
