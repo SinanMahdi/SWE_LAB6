@@ -176,9 +176,15 @@ paths:
               type: object
               required: [name, phone, password]
               properties:
-                name: {type: string, minLength: 2, maxLength: 80, example: Demo Patient}
+                name: {type: string, minLength: 2, maxLength: 80, pattern: '^[A-Za-z][A-Za-z .]*[A-Za-z.]$', example: Demo Patient}
                 phone: {type: string, pattern: '^01[3-9][0-9]{8}$', example: '01712345678'}
-                password: {type: string, minLength: 8, description: 'letters and digits', example: demo1234}
+                password:
+                  type: string
+                  minLength: 8
+                  maxLength: 72
+                  description: at least 8 characters with both letters and digits
+                  pattern: '^[A-Za-z0-9]*([A-Za-z][0-9]|[0-9][A-Za-z])[A-Za-z0-9]*$'
+                  example: demo1234
       responses:
         '201': {$ref: '#/components/responses/Session'}
         '400': {$ref: '#/components/responses/BadRequest'}
@@ -278,6 +284,17 @@ paths:
                 required: [data]
                 properties:
                   data: {$ref: '#/components/schemas/Appointment'}
+          links:
+            QuoteFee:
+              operationId: quoteFee
+              parameters: {id: '$response.body#/data/id'}
+              description: The new appointment's id is the `id` of the fee quote
+            Pay:
+              operationId: pay
+              parameters: {id: '$response.body#/data/id'}
+            Cancel:
+              operationId: cancelAppointment
+              parameters: {id: '$response.body#/data/id'}
         '400': {$ref: '#/components/responses/BadRequest'}
         '401': {$ref: '#/components/responses/Unauthorized'}
         '404': {$ref: '#/components/responses/NotFound'}
