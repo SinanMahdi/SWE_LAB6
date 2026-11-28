@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace HealthFinder\Bootstrap;
 
+use HealthFinder\Auth\AuthController;
+use HealthFinder\Auth\AuthService;
+use HealthFinder\Auth\PdoTokenRepository;
+use HealthFinder\Auth\PdoUserRepository;
 use HealthFinder\Database\ConnectionFactory;
 use HealthFinder\Directory\DirectoryController;
 use HealthFinder\Directory\PdoDoctorRepository;
@@ -11,6 +15,7 @@ use HealthFinder\Directory\PdoHospitalRepository;
 use HealthFinder\Http\Kernel;
 use HealthFinder\Http\Response;
 use HealthFinder\Http\Router;
+use HealthFinder\Shared\SystemClock;
 use PDO;
 
 /**
@@ -24,6 +29,7 @@ final class App
     {
         $pdo ??= ConnectionFactory::create($config['db']);
         $router = new Router();
+        $clock = new SystemClock();
 
         $router->get('/api/health', fn () => Response::json([
             'status' => 'ok',
@@ -36,6 +42,9 @@ final class App
         $hospitals = new PdoHospitalRepository($pdo);
         (new DirectoryController($doctors, $hospitals))->register($router);
 
-        return new Kernel($router, null, $config['cors_origin']);
+        $auth = new AuthService(new PdoUserRepository($pdo), new PdoTokenRepository($pdo), $clock);
+        (new AuthController($auth))->register($router);
+
+        return new Kernel($router, $auth, $config['cors_origin']);
     }
 }
