@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:healthfinder/core/app_scope.dart';
 import 'package:healthfinder/core/config.dart';
+import 'package:healthfinder/screens/login_screen.dart';
 import 'package:healthfinder/screens/start_screen.dart';
 
-void main() {
-  runApp(AppScope(
-    services: AppServices.live(AppConfig.apiBaseUrl),
-    child: const HealthFinderApp(),
-  ));
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final services = AppServices.live(AppConfig.apiBaseUrl);
+  await services.session.restore();
+  runApp(AppScope(services: services, child: const HealthFinderApp()));
 }
 
 class HealthFinderApp extends StatelessWidget {
@@ -44,7 +45,23 @@ class HealthFinderApp extends StatelessWidget {
         ),
         useMaterial3: true,
       ),
-      home: const StartScreen(),
+      home: const AuthGate(),
+    );
+  }
+}
+
+/// Shows the login screen until the user logs in or chooses guest mode.
+class AuthGate extends StatelessWidget {
+  const AuthGate({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final session = AppScope.of(context).session;
+    return ListenableBuilder(
+      listenable: session,
+      builder: (context, _) => session.isLoggedIn || session.isGuest
+          ? const StartScreen()
+          : const LoginScreen(),
     );
   }
 }
