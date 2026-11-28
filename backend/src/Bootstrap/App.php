@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace HealthFinder\Bootstrap;
 
 use HealthFinder\Database\ConnectionFactory;
+use HealthFinder\Directory\DirectoryController;
+use HealthFinder\Directory\PdoDoctorRepository;
+use HealthFinder\Directory\PdoHospitalRepository;
 use HealthFinder\Http\Kernel;
 use HealthFinder\Http\Response;
 use HealthFinder\Http\Router;
@@ -29,6 +32,9 @@ final class App
         ]));
 
         // --- modules ---------------------------------------------------
+        $doctors = new PdoDoctorRepository($pdo);
+        $hospitals = new PdoHospitalRepository($pdo);
+        (new DirectoryController($doctors, $hospitals))->register($router);
 
         return new Kernel($router, null, $config['cors_origin']);
     }
