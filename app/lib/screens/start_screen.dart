@@ -3,6 +3,7 @@ import 'package:healthfinder/core/app_scope.dart';
 import 'package:healthfinder/screens/doctor_search_screen.dart';
 import 'package:healthfinder/screens/hospital_search_screen.dart';
 import 'package:healthfinder/screens/my_appointments_screen.dart';
+import 'package:healthfinder/screens/notifications_screen.dart';
 
 /// One button on the home menu. New modules add an entry to [_menu].
 class _MenuEntry {
@@ -19,6 +20,8 @@ final List<_MenuEntry> _menu = [
   _MenuEntry('Look for Hospital', Icons.local_hospital_outlined,
       (_) => const HospitalSearchScreen()),
   _MenuEntry('My Appointments', Icons.event_note, (_) => const MyAppointmentsScreen(),
+      requiresLogin: true),
+  _MenuEntry('Notifications', Icons.notifications, (_) => const NotificationsScreen(),
       requiresLogin: true),
 ];
 
