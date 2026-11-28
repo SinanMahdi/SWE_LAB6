@@ -93,6 +93,26 @@ def parse_doctors(text: str) -> list[dict]:
     return doctors
 
 
+def renumber_duplicates(records: list[dict], kind: str) -> list[dict]:
+    """v1 reused ids (two different 'B001'...'B006' doctors). The app never used
+    ids as keys, but a primary key would silently merge them, so later
+    duplicates get the next free number with the same prefix."""
+    seen: set[str] = {r["id"] for r in records}
+    used: set[str] = set()
+    for r in records:
+        if r["id"] in used:
+            prefix, num = re.fullmatch(r"([A-Z]+)(\d+)", r["id"]).groups()
+            n = int(num)
+            while f"{prefix}{n:0{len(num)}d}" in seen:
+                n += 1
+            new_id = f"{prefix}{n:0{len(num)}d}"
+            print(f"  duplicate {kind} id {r['id']} ({r['name']}) -> {new_id}")
+            seen.add(new_id)
+            r["id"] = new_id
+        used.add(r["id"])
+    return records
+
+
 def parse_hospitals(text: str) -> list[dict]:
     hospitals = []
     for block in text.split("Hospital(")[1:]:
@@ -198,8 +218,10 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--data-dir", type=Path, default=ROOT / "app/lib/data")
     args = ap.parse_args()
-    doctors = parse_doctors((args.data_dir / "doctors_list.dart").read_text(encoding="utf-8"))
-    hospitals = parse_hospitals((args.data_dir / "hospitals_list.dart").read_text(encoding="utf-8"))
+    doctors = renumber_duplicates(
+        parse_doctors((args.data_dir / "doctors_list.dart").read_text(encoding="utf-8")), "doctor")
+    hospitals = renumber_duplicates(
+        parse_hospitals((args.data_dir / "hospitals_list.dart").read_text(encoding="utf-8")), "hospital")
     divisions, specialities = parse_catalog((args.data_dir / "dropdown_menu_data.dart").read_text(encoding="utf-8"))
     write_seed(doctors, hospitals, ROOT / "backend/database/seeds/001_directory.sql")
     write_catalog(divisions, specialities, ROOT / "backend/src/Directory/Catalog.php")

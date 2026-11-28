@@ -628,7 +628,7 @@ INSERT INTO doctor_schedules (doctor_id, weekday, start_time, end_time) VALUES (
 INSERT INTO doctor_schedules (doctor_id, weekday, start_time, end_time) VALUES ('K010', 2, '10:00:00', '16:00:00') ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time);
 INSERT INTO doctor_schedules (doctor_id, weekday, start_time, end_time) VALUES ('K010', 3, '10:00:00', '16:00:00') ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time);
 INSERT INTO doctor_schedules (doctor_id, weekday, start_time, end_time) VALUES ('K010', 4, '10:00:00', '16:00:00') ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time);
-INSERT INTO doctors (id, name, division, district, speciality, contact, degrees, chamber_details, consultation_fee, daily_capacity) VALUES ('B001', 'Dr. Jamal Uddin', 'barisal', 'barisal', 'general_physician', '01950000001', 'MBBS', 'Barisal General Hospital
+INSERT INTO doctors (id, name, division, district, speciality, contact, degrees, chamber_details, consultation_fee, daily_capacity) VALUES ('B007', 'Dr. Jamal Uddin', 'barisal', 'barisal', 'general_physician', '01950000001', 'MBBS', 'Barisal General Hospital
 Sadar Road, Barisal
 Appointment Number: 01950000001
 
@@ -639,13 +639,13 @@ Tuesday: 9 AM – 1 PM
 Wednesday: 9 AM – 1 PM
 Thursday: 9 AM – 1 PM
 Friday: Closed', 500, 20) ON DUPLICATE KEY UPDATE name = VALUES(name), chamber_details = VALUES(chamber_details);
-INSERT INTO doctor_schedules (doctor_id, weekday, start_time, end_time) VALUES ('B001', 6, '09:00:00', '13:00:00') ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time);
-INSERT INTO doctor_schedules (doctor_id, weekday, start_time, end_time) VALUES ('B001', 7, '09:00:00', '13:00:00') ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time);
-INSERT INTO doctor_schedules (doctor_id, weekday, start_time, end_time) VALUES ('B001', 1, '09:00:00', '13:00:00') ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time);
-INSERT INTO doctor_schedules (doctor_id, weekday, start_time, end_time) VALUES ('B001', 2, '09:00:00', '13:00:00') ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time);
-INSERT INTO doctor_schedules (doctor_id, weekday, start_time, end_time) VALUES ('B001', 3, '09:00:00', '13:00:00') ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time);
-INSERT INTO doctor_schedules (doctor_id, weekday, start_time, end_time) VALUES ('B001', 4, '09:00:00', '13:00:00') ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time);
-INSERT INTO doctors (id, name, division, district, speciality, contact, degrees, chamber_details, consultation_fee, daily_capacity) VALUES ('B002', 'Dr. Salma Akter', 'barisal', 'barguna', 'pediatrician', '01950000002', 'MBBS, FCPS (Pediatrics)', 'Barguna Children’s Clinic
+INSERT INTO doctor_schedules (doctor_id, weekday, start_time, end_time) VALUES ('B007', 6, '09:00:00', '13:00:00') ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time);
+INSERT INTO doctor_schedules (doctor_id, weekday, start_time, end_time) VALUES ('B007', 7, '09:00:00', '13:00:00') ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time);
+INSERT INTO doctor_schedules (doctor_id, weekday, start_time, end_time) VALUES ('B007', 1, '09:00:00', '13:00:00') ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time);
+INSERT INTO doctor_schedules (doctor_id, weekday, start_time, end_time) VALUES ('B007', 2, '09:00:00', '13:00:00') ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time);
+INSERT INTO doctor_schedules (doctor_id, weekday, start_time, end_time) VALUES ('B007', 3, '09:00:00', '13:00:00') ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time);
+INSERT INTO doctor_schedules (doctor_id, weekday, start_time, end_time) VALUES ('B007', 4, '09:00:00', '13:00:00') ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time);
+INSERT INTO doctors (id, name, division, district, speciality, contact, degrees, chamber_details, consultation_fee, daily_capacity) VALUES ('B008', 'Dr. Salma Akter', 'barisal', 'barguna', 'pediatrician', '01950000002', 'MBBS, FCPS (Pediatrics)', 'Barguna Children’s Clinic
 Main Road, Barguna
 Appointment Number: 01950000002
 
@@ -656,12 +656,12 @@ Tuesday: 10 AM – 2 PM
 Wednesday: 10 AM – 2 PM
 Thursday: 10 AM – 2 PM
 Friday: Closed', 800, 20) ON DUPLICATE KEY UPDATE name = VALUES(name), chamber_details = VALUES(chamber_details);
-INSERT INTO doctor_schedules (doctor_id, weekday, start_time, end_time) VALUES ('B002', 6, '10:00:00', '14:00:00') ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time);
-INSERT INTO doctor_schedules (doctor_id, weekday, start_time, end_time) VALUES ('B002', 1, '10:00:00', '14:00:00') ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time);
-INSERT INTO doctor_schedules (doctor_id, weekday, start_time, end_time) VALUES ('B002', 2, '10:00:00', '14:00:00') ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time);
-INSERT INTO doctor_schedules (doctor_id, weekday, start_time, end_time) VALUES ('B002', 3, '10:00:00', '14:00:00') ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time);
-INSERT INTO doctor_schedules (doctor_id, weekday, start_time, end_time) VALUES ('B002', 4, '10:00:00', '14:00:00') ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time);
-INSERT INTO doctors (id, name, division, district, speciality, contact, degrees, chamber_details, consultation_fee, daily_capacity) VALUES ('B003', 'Dr. Farida Begum', 'barisal', 'bhola', 'obstetrician', '01950000003', 'MBBS, FCPS (Obs & Gynae)', 'Bhola Women’s Health Center
+INSERT INTO doctor_schedules (doctor_id, weekday, start_time, end_time) VALUES ('B008', 6, '10:00:00', '14:00:00') ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time);
+INSERT INTO doctor_schedules (doctor_id, weekday, start_time, end_time) VALUES ('B008', 1, '10:00:00', '14:00:00') ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time);
+INSERT INTO doctor_schedules (doctor_id, weekday, start_time, end_time) VALUES ('B008', 2, '10:00:00', '14:00:00') ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time);
+INSERT INTO doctor_schedules (doctor_id, weekday, start_time, end_time) VALUES ('B008', 3, '10:00:00', '14:00:00') ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time);
+INSERT INTO doctor_schedules (doctor_id, weekday, start_time, end_time) VALUES ('B008', 4, '10:00:00', '14:00:00') ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time);
+INSERT INTO doctors (id, name, division, district, speciality, contact, degrees, chamber_details, consultation_fee, daily_capacity) VALUES ('B009', 'Dr. Farida Begum', 'barisal', 'bhola', 'obstetrician', '01950000003', 'MBBS, FCPS (Obs & Gynae)', 'Bhola Women’s Health Center
 Hospital Road, Bhola
 Appointment Number: 01950000003
 
@@ -672,12 +672,12 @@ Tuesday: 9 AM – 1 PM
 Wednesday: 9 AM – 1 PM
 Thursday: 9 AM – 1 PM
 Friday: Closed', 800, 20) ON DUPLICATE KEY UPDATE name = VALUES(name), chamber_details = VALUES(chamber_details);
-INSERT INTO doctor_schedules (doctor_id, weekday, start_time, end_time) VALUES ('B003', 6, '09:00:00', '13:00:00') ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time);
-INSERT INTO doctor_schedules (doctor_id, weekday, start_time, end_time) VALUES ('B003', 1, '09:00:00', '13:00:00') ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time);
-INSERT INTO doctor_schedules (doctor_id, weekday, start_time, end_time) VALUES ('B003', 2, '09:00:00', '13:00:00') ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time);
-INSERT INTO doctor_schedules (doctor_id, weekday, start_time, end_time) VALUES ('B003', 3, '09:00:00', '13:00:00') ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time);
-INSERT INTO doctor_schedules (doctor_id, weekday, start_time, end_time) VALUES ('B003', 4, '09:00:00', '13:00:00') ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time);
-INSERT INTO doctors (id, name, division, district, speciality, contact, degrees, chamber_details, consultation_fee, daily_capacity) VALUES ('B004', 'Dr. Rashid Ahmed', 'barisal', 'jhalokathi', 'dermatologist', '01950000004', 'MBBS, MD (Dermatology)', 'Jhalokathi Skin Clinic
+INSERT INTO doctor_schedules (doctor_id, weekday, start_time, end_time) VALUES ('B009', 6, '09:00:00', '13:00:00') ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time);
+INSERT INTO doctor_schedules (doctor_id, weekday, start_time, end_time) VALUES ('B009', 1, '09:00:00', '13:00:00') ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time);
+INSERT INTO doctor_schedules (doctor_id, weekday, start_time, end_time) VALUES ('B009', 2, '09:00:00', '13:00:00') ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time);
+INSERT INTO doctor_schedules (doctor_id, weekday, start_time, end_time) VALUES ('B009', 3, '09:00:00', '13:00:00') ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time);
+INSERT INTO doctor_schedules (doctor_id, weekday, start_time, end_time) VALUES ('B009', 4, '09:00:00', '13:00:00') ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time);
+INSERT INTO doctors (id, name, division, district, speciality, contact, degrees, chamber_details, consultation_fee, daily_capacity) VALUES ('B010', 'Dr. Rashid Ahmed', 'barisal', 'jhalokathi', 'dermatologist', '01950000004', 'MBBS, MD (Dermatology)', 'Jhalokathi Skin Clinic
 Main Street, Jhalokathi
 Appointment Number: 01950000004
 
@@ -688,12 +688,12 @@ Tuesday: 3 PM – 6 PM
 Wednesday: 3 PM – 6 PM
 Thursday: 3 PM – 6 PM
 Friday: Closed', 800, 20) ON DUPLICATE KEY UPDATE name = VALUES(name), chamber_details = VALUES(chamber_details);
-INSERT INTO doctor_schedules (doctor_id, weekday, start_time, end_time) VALUES ('B004', 6, '15:00:00', '18:00:00') ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time);
-INSERT INTO doctor_schedules (doctor_id, weekday, start_time, end_time) VALUES ('B004', 1, '15:00:00', '18:00:00') ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time);
-INSERT INTO doctor_schedules (doctor_id, weekday, start_time, end_time) VALUES ('B004', 2, '15:00:00', '18:00:00') ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time);
-INSERT INTO doctor_schedules (doctor_id, weekday, start_time, end_time) VALUES ('B004', 3, '15:00:00', '18:00:00') ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time);
-INSERT INTO doctor_schedules (doctor_id, weekday, start_time, end_time) VALUES ('B004', 4, '15:00:00', '18:00:00') ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time);
-INSERT INTO doctors (id, name, division, district, speciality, contact, degrees, chamber_details, consultation_fee, daily_capacity) VALUES ('B005', 'Dr. Kamal Hossain', 'barisal', 'patuakhali', 'general_surgeon', '01950000005', 'MBBS, MS (Surgery)', 'Patuakhali General Hospital
+INSERT INTO doctor_schedules (doctor_id, weekday, start_time, end_time) VALUES ('B010', 6, '15:00:00', '18:00:00') ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time);
+INSERT INTO doctor_schedules (doctor_id, weekday, start_time, end_time) VALUES ('B010', 1, '15:00:00', '18:00:00') ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time);
+INSERT INTO doctor_schedules (doctor_id, weekday, start_time, end_time) VALUES ('B010', 2, '15:00:00', '18:00:00') ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time);
+INSERT INTO doctor_schedules (doctor_id, weekday, start_time, end_time) VALUES ('B010', 3, '15:00:00', '18:00:00') ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time);
+INSERT INTO doctor_schedules (doctor_id, weekday, start_time, end_time) VALUES ('B010', 4, '15:00:00', '18:00:00') ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time);
+INSERT INTO doctors (id, name, division, district, speciality, contact, degrees, chamber_details, consultation_fee, daily_capacity) VALUES ('B011', 'Dr. Kamal Hossain', 'barisal', 'patuakhali', 'general_surgeon', '01950000005', 'MBBS, MS (Surgery)', 'Patuakhali General Hospital
 Hospital Road, Patuakhali
 Appointment Number: 01950000005
 
@@ -704,12 +704,12 @@ Tuesday: 9 AM – 12 PM
 Wednesday: 9 AM – 12 PM
 Thursday: 9 AM – 12 PM
 Friday: Closed', 800, 20) ON DUPLICATE KEY UPDATE name = VALUES(name), chamber_details = VALUES(chamber_details);
-INSERT INTO doctor_schedules (doctor_id, weekday, start_time, end_time) VALUES ('B005', 6, '09:00:00', '12:00:00') ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time);
-INSERT INTO doctor_schedules (doctor_id, weekday, start_time, end_time) VALUES ('B005', 1, '09:00:00', '12:00:00') ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time);
-INSERT INTO doctor_schedules (doctor_id, weekday, start_time, end_time) VALUES ('B005', 2, '09:00:00', '12:00:00') ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time);
-INSERT INTO doctor_schedules (doctor_id, weekday, start_time, end_time) VALUES ('B005', 3, '09:00:00', '12:00:00') ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time);
-INSERT INTO doctor_schedules (doctor_id, weekday, start_time, end_time) VALUES ('B005', 4, '09:00:00', '12:00:00') ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time);
-INSERT INTO doctors (id, name, division, district, speciality, contact, degrees, chamber_details, consultation_fee, daily_capacity) VALUES ('B006', 'Dr. Laila Chowdhury', 'barisal', 'pirojpur', 'radiologist', '01950000006', 'MBBS, MD (Radiology)', 'Pirojpur Diagnostic Center
+INSERT INTO doctor_schedules (doctor_id, weekday, start_time, end_time) VALUES ('B011', 6, '09:00:00', '12:00:00') ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time);
+INSERT INTO doctor_schedules (doctor_id, weekday, start_time, end_time) VALUES ('B011', 1, '09:00:00', '12:00:00') ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time);
+INSERT INTO doctor_schedules (doctor_id, weekday, start_time, end_time) VALUES ('B011', 2, '09:00:00', '12:00:00') ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time);
+INSERT INTO doctor_schedules (doctor_id, weekday, start_time, end_time) VALUES ('B011', 3, '09:00:00', '12:00:00') ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time);
+INSERT INTO doctor_schedules (doctor_id, weekday, start_time, end_time) VALUES ('B011', 4, '09:00:00', '12:00:00') ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time);
+INSERT INTO doctors (id, name, division, district, speciality, contact, degrees, chamber_details, consultation_fee, daily_capacity) VALUES ('B012', 'Dr. Laila Chowdhury', 'barisal', 'pirojpur', 'radiologist', '01950000006', 'MBBS, MD (Radiology)', 'Pirojpur Diagnostic Center
 Main Road, Pirojpur
 Appointment Number: 01950000006
 
@@ -720,11 +720,11 @@ Tuesday: 10 AM – 2 PM
 Wednesday: 10 AM – 2 PM
 Thursday: 10 AM – 2 PM
 Friday: Closed', 800, 20) ON DUPLICATE KEY UPDATE name = VALUES(name), chamber_details = VALUES(chamber_details);
-INSERT INTO doctor_schedules (doctor_id, weekday, start_time, end_time) VALUES ('B006', 6, '10:00:00', '14:00:00') ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time);
-INSERT INTO doctor_schedules (doctor_id, weekday, start_time, end_time) VALUES ('B006', 1, '10:00:00', '14:00:00') ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time);
-INSERT INTO doctor_schedules (doctor_id, weekday, start_time, end_time) VALUES ('B006', 2, '10:00:00', '14:00:00') ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time);
-INSERT INTO doctor_schedules (doctor_id, weekday, start_time, end_time) VALUES ('B006', 3, '10:00:00', '14:00:00') ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time);
-INSERT INTO doctor_schedules (doctor_id, weekday, start_time, end_time) VALUES ('B006', 4, '10:00:00', '14:00:00') ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time);
+INSERT INTO doctor_schedules (doctor_id, weekday, start_time, end_time) VALUES ('B012', 6, '10:00:00', '14:00:00') ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time);
+INSERT INTO doctor_schedules (doctor_id, weekday, start_time, end_time) VALUES ('B012', 1, '10:00:00', '14:00:00') ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time);
+INSERT INTO doctor_schedules (doctor_id, weekday, start_time, end_time) VALUES ('B012', 2, '10:00:00', '14:00:00') ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time);
+INSERT INTO doctor_schedules (doctor_id, weekday, start_time, end_time) VALUES ('B012', 3, '10:00:00', '14:00:00') ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time);
+INSERT INTO doctor_schedules (doctor_id, weekday, start_time, end_time) VALUES ('B012', 4, '10:00:00', '14:00:00') ON DUPLICATE KEY UPDATE start_time = VALUES(start_time), end_time = VALUES(end_time);
 INSERT INTO doctors (id, name, division, district, speciality, contact, degrees, chamber_details, consultation_fee, daily_capacity) VALUES ('M001', 'Dr. Jamal Uddin', 'mymensingh', 'jamalpur', 'general_physician', '01890000001', 'MBBS', 'Jamalpur General Clinic
 Main Road, Jamalpur
 Appointment Number: 01890000001
