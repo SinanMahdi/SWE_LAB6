@@ -133,7 +133,8 @@ class _BookingScreenState extends State<BookingScreen> {
           const SizedBox(height: 32),
           ElevatedButton(
             onPressed: () => Navigator.pushReplacement(context,
-                MaterialPageRoute(builder: (_) => PaymentScreen(appointment: a))),
+                MaterialPageRoute(
+                    builder: (_) => PaymentScreen(appointment: a, returnHomeWhenDone: true))),
             child: const Text('Pay now'),
           ),
           const SizedBox(height: 8),

@@ -8,8 +8,13 @@ import 'package:healthfinder/models/payment.dart';
 enum _Method { bkash, card, cash }
 
 class PaymentScreen extends StatefulWidget {
-  const PaymentScreen({super.key, required this.appointment});
+  const PaymentScreen({super.key, required this.appointment, this.returnHomeWhenDone = false});
   final Appointment appointment;
+
+  /// True when opened from the booking flow: "Done" then goes back to the
+  /// home menu instead of the doctor page three screens down (found by the
+  /// Selenium booking test).
+  final bool returnHomeWhenDone;
 
   @override
   State<PaymentScreen> createState() => _PaymentScreenState();
@@ -150,7 +155,10 @@ class _PaymentScreenState extends State<PaymentScreen> {
           ),
           const SizedBox(height: 24),
           ElevatedButton(
-              onPressed: () => Navigator.of(context).pop(true), child: const Text('Done')),
+              onPressed: () => widget.returnHomeWhenDone
+                  ? Navigator.of(context).popUntil((route) => route.isFirst)
+                  : Navigator.of(context).pop(true),
+              child: const Text('Done')),
         ],
       ),
     );
