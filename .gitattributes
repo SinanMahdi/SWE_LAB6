@@ -1,0 +1,7 @@
+# Normalise line endings so Windows (dev) and Ubuntu (CI) agree
+* text=auto eol=lf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+*.png binary
+*.jpg binary
+*.jar binary
