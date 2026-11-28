@@ -114,9 +114,15 @@ final class KernelTest extends TestCase
             throw new RuntimeException('SQLSTATE[HY000] password for root');
         });
 
-        $response = (new Kernel($this->router))->handle(new Request('GET', '/api/boom'));
+        $logged = [];
+        $kernel = new Kernel($this->router, logger: function (string $line) use (&$logged): void {
+            $logged[] = $line;
+        });
+
+        $response = $kernel->handle(new Request('GET', '/api/boom'));
 
         self::assertSame(500, $response->status);
         self::assertStringNotContainsString('SQLSTATE', $response->body['error']['message']);
+        self::assertStringContainsString('SQLSTATE', $logged[0], 'details go to the log, not the client');
     }
 }

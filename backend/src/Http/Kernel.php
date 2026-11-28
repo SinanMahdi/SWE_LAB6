@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace HealthFinder\Http;
 
+use Closure;
 use HealthFinder\Shared\BusinessRuleException;
 use HealthFinder\Shared\NotFoundException;
 use HealthFinder\Shared\ValidationException;
@@ -16,11 +17,16 @@ use Throwable;
  */
 final class Kernel
 {
+    /** @var Closure(string): void */
+    private readonly Closure $logger;
+
     public function __construct(
         private readonly Router $router,
         private readonly ?Authenticator $authenticator = null,
         private readonly string $corsOrigin = '*',
+        ?Closure $logger = null,
     ) {
+        $this->logger = $logger ?? static fn (string $line) => error_log($line);
     }
 
     public function handle(Request $request): Response
@@ -55,7 +61,7 @@ final class Kernel
         } catch (NotFoundException $e) {
             $response = $this->error(404, 'NOT_FOUND', $e->getMessage());
         } catch (Throwable $e) {
-            error_log('[healthfinder] ' . $e::class . ': ' . $e->getMessage());
+            ($this->logger)('[healthfinder] ' . $e::class . ': ' . $e->getMessage());
             $response = $this->error(500, 'SERVER_ERROR', 'Something went wrong. Please try again.');
         }
 
