@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:healthfinder/data/doctors_list.dart';
-import 'package:healthfinder/models/doctor_model.dart';
+import 'package:healthfinder/models/directory_query.dart';
 import 'package:healthfinder/data/dropdown_menu_data.dart';
 import 'package:healthfinder/screens/filtered_doctors_screen.dart';
 
@@ -29,25 +28,13 @@ class _DoctorSearchScreenState extends State<DoctorSearchScreen> {
   Districts? _selectedDisTrict;
   DoctorSpeciality? _selectedSpeciality;
 
-  List<Doctor> getFilteredDoctors() {
-    final enteredName = _doctorNameController.text.trim().toLowerCase();
-
-    return sampleDoctors.where((doctor) {
-      final matchesDivision =
-          _selectedDivision == null || doctor.division == _selectedDivision;
-      final matchesDistrict =
-          _selectedDisTrict == null || doctor.district == _selectedDisTrict;
-      final matchesSpeciality = _selectedSpeciality == null ||
-          doctor.speciality == _selectedSpeciality;
-      final matchesName = enteredName.isEmpty ||
-          doctor.name.toLowerCase().contains(enteredName);
-
-      return matchesDivision &&
-          matchesDistrict &&
-          matchesSpeciality &&
-          matchesName;
-    }).toList();
-  }
+  DirectoryQuery _buildQuery() => DirectoryQuery(
+        division: _selectedDivision,
+        district: _selectedDisTrict,
+        speciality: _selectedSpeciality,
+        name: _doctorNameController.text,
+        perPage: 50,
+      );
 
   Widget _buildClearableDropdown<T>({
     required String label,
@@ -181,12 +168,11 @@ class _DoctorSearchScreenState extends State<DoctorSearchScreen> {
               // Search Button
               ElevatedButton.icon(
                 onPressed: () {
-                  final filteredDoctors = getFilteredDoctors();
+                  final query = _buildQuery();
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) =>
-                          FilteredDoctorsScreen(doctors: filteredDoctors),
+                      builder: (context) => FilteredDoctorsScreen(query: query),
                     ),
                   );
                 },

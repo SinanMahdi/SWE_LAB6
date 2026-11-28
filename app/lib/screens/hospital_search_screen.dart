@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:healthfinder/data/dropdown_menu_data.dart';
-import 'package:healthfinder/data/hospitals_list.dart';
-import 'package:healthfinder/models/hospital_model.dart';
+import 'package:healthfinder/models/directory_query.dart';
 import 'package:healthfinder/screens/filtered_hospitals_screen.dart';
 
 String formatEnumName(String name) {
@@ -19,20 +18,12 @@ class _HospitalSearchScreenState extends State<HospitalSearchScreen> {
   Divisions? _selectedDivision;
   Districts? _selectedDisTrict;
 
-  List<Hospital> getFilteredHospitals() {
-    final enteredName = _hospitalNameController.text.trim().toLowerCase();
-
-    return sampleHospitals.where((hospital) {
-      final matchesDivision =
-          _selectedDivision == null || hospital.division == _selectedDivision;
-      final matchesDistrict =
-          _selectedDisTrict == null || hospital.district == _selectedDisTrict;
-      final matchesName = enteredName.isEmpty ||
-          hospital.name.toLowerCase().contains(enteredName);
-
-      return matchesDivision && matchesDistrict && matchesName;
-    }).toList();
-  }
+  DirectoryQuery _buildQuery() => DirectoryQuery(
+        division: _selectedDivision,
+        district: _selectedDisTrict,
+        name: _hospitalNameController.text,
+        perPage: 50,
+      );
 
   Widget _buildClearableDropdown<T>({
     required String label,
@@ -153,12 +144,12 @@ class _HospitalSearchScreenState extends State<HospitalSearchScreen> {
 
               ElevatedButton.icon(
                 onPressed: () {
-                  final filteredHospitals = getFilteredHospitals();
+                  final query = _buildQuery();
                   Navigator.push(
                     context,
                     MaterialPageRoute(
                       builder: (context) =>
-                          FilteredHospitalsScreen(hospitals: filteredHospitals),
+                          FilteredHospitalsScreen(query: query),
                     ),
                   );
                 },

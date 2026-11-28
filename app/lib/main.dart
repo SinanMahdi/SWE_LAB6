@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:healthfinder/core/app_scope.dart';
+import 'package:healthfinder/core/config.dart';
 import 'package:healthfinder/screens/start_screen.dart';
 
 void main() {
-  runApp(const HealthFinderApp());
+  runApp(AppScope(
+    services: AppServices.live(AppConfig.apiBaseUrl),
+    child: const HealthFinderApp(),
+  ));
 }
 
 class HealthFinderApp extends StatelessWidget {
