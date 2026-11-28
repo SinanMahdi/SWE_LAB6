@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace HealthFinder\Payments;
 
+use HealthFinder\Shared\Input;
 use HealthFinder\Shared\ValidationException;
 
 /**
@@ -17,7 +18,7 @@ final class SandboxCardGateway implements PaymentGateway
 
     public function charge(PaymentRequest $request): PaymentResult
     {
-        $number = preg_replace('/\D/', '', (string) ($request->details['cardNumber'] ?? '')) ?? '';
+        $number = preg_replace('/\D/', '', Input::string($request->details, 'cardNumber')) ?? '';
         if (strlen($number) < 12 || strlen($number) > 19 || !self::luhn($number)) {
             throw new ValidationException(['cardNumber' => 'Card number is not valid.']);
         }

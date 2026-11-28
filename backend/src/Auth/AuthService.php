@@ -9,6 +9,7 @@ use HealthFinder\Http\Authenticator;
 use HealthFinder\Http\HttpException;
 use HealthFinder\Shared\BusinessRuleException;
 use HealthFinder\Shared\Clock;
+use HealthFinder\Shared\Input;
 use HealthFinder\Shared\ValidationException;
 
 /**
@@ -38,9 +39,9 @@ final class AuthService implements Authenticator
      */
     public function register(array $input): array
     {
-        $name = trim((string) ($input['name'] ?? ''));
-        $phone = trim((string) ($input['phone'] ?? ''));
-        $password = (string) ($input['password'] ?? '');
+        $name = Input::string($input, 'name');
+        $phone = Input::string($input, 'phone');
+        $password = Input::string($input, 'password', trim: false);
 
         $errors = [];
         if (mb_strlen($name) < 2 || mb_strlen($name) > 80) {
@@ -70,8 +71,8 @@ final class AuthService implements Authenticator
      */
     public function login(array $input): array
     {
-        $phone = trim((string) ($input['phone'] ?? ''));
-        $password = (string) ($input['password'] ?? '');
+        $phone = Input::string($input, 'phone');
+        $password = Input::string($input, 'password', trim: false);
 
         $user = $phone === '' ? null : $this->users->findByPhone($phone);
         if ($user === null || !password_verify($password, $user->passwordHash)) {

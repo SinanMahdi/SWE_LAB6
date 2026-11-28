@@ -10,6 +10,7 @@ use HealthFinder\Appointments\AppointmentRepository;
 use HealthFinder\Events\EventDispatcher;
 use HealthFinder\Shared\BusinessRuleException;
 use HealthFinder\Shared\Clock;
+use HealthFinder\Shared\Input;
 use HealthFinder\Shared\NotFoundException;
 
 final class PaymentService
@@ -43,7 +44,7 @@ final class PaymentService
             throw new BusinessRuleException('ALREADY_PAID', 'This serial is already paid or confirmed.');
         }
 
-        $method = (string) ($input['method'] ?? '');
+        $method = Input::string($input, 'method');
         $gateway = $this->gateways->create($method);
         $policy = $this->policyFor($appointment);
         $amount = $policy->amountPoisha($appointment->fee);

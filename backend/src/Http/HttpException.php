@@ -12,10 +12,23 @@ use RuntimeException;
  */
 class HttpException extends RuntimeException
 {
-    /** @param array<string, string> $errors field => message */
-    public function __construct(int $status, string $message, private readonly array $errors = [])
-    {
+    /**
+     * @param array<string, string> $errors  field => message
+     * @param array<string, string> $headers extra response headers (e.g. Allow on 405)
+     */
+    public function __construct(
+        int $status,
+        string $message,
+        private readonly array $errors = [],
+        private readonly array $headers = [],
+    ) {
         parent::__construct($message, $status);
+    }
+
+    /** @return array<string, string> */
+    public function headers(): array
+    {
+        return $this->headers;
     }
 
     /** @return array<string, string> */
@@ -45,8 +58,9 @@ class HttpException extends RuntimeException
         return new self(404, $message);
     }
 
-    public static function methodNotAllowed(): self
+    /** @param list<string> $allowed methods the path does support (RFC 9110: Allow header) */
+    public static function methodNotAllowed(array $allowed = []): self
     {
-        return new self(405, 'Method not allowed.');
+        return new self(405, 'Method not allowed.', [], $allowed === [] ? [] : ['Allow' => implode(', ', $allowed)]);
     }
 }

@@ -9,6 +9,7 @@ use HealthFinder\Directory\DoctorRepository;
 use HealthFinder\Events\EventDispatcher;
 use HealthFinder\Shared\BusinessRuleException;
 use HealthFinder\Shared\Clock;
+use HealthFinder\Shared\Input;
 use HealthFinder\Shared\NotFoundException;
 use HealthFinder\Shared\ValidationException;
 
@@ -28,7 +29,7 @@ final class AppointmentService
     public function book(int $patientId, array $input): Appointment
     {
         $date = $this->parseDate($input['date'] ?? null);
-        $doctor = $this->doctors->find((string) ($input['doctorId'] ?? ''))
+        $doctor = $this->doctors->find(Input::string($input, 'doctorId'))
             ?? throw new NotFoundException('Doctor not found.');
 
         $now = $this->clock->now();
