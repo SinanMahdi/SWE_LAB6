@@ -5,6 +5,7 @@ import 'package:healthfinder/repositories/appointment_repository.dart';
 import 'package:healthfinder/repositories/auth_repository.dart';
 import 'package:healthfinder/repositories/doctor_repository.dart';
 import 'package:healthfinder/repositories/hospital_repository.dart';
+import 'package:healthfinder/repositories/notification_repository.dart';
 import 'package:healthfinder/repositories/payment_repository.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -34,6 +35,8 @@ class MockAppointmentRepository extends Mock implements AppointmentRepository {}
 
 class MockPaymentRepository extends Mock implements PaymentRepository {}
 
+class MockNotificationRepository extends Mock implements NotificationRepository {}
+
 /// AppServices made of mocks; pass only the ones a test cares about.
 AppServices testServices({
   DoctorRepository? doctors,
@@ -41,6 +44,7 @@ AppServices testServices({
   SessionController? session,
   AppointmentRepository? appointments,
   PaymentRepository? payments,
+  NotificationRepository? notifications,
 }) =>
     AppServices(
       doctors: doctors ?? MockDoctorRepository(),
@@ -48,4 +52,5 @@ AppServices testServices({
       session: session ?? SessionController(MockAuthRepository(), MemorySessionStore()),
       appointments: appointments ?? MockAppointmentRepository(),
       payments: payments ?? MockPaymentRepository(),
+      notifications: notifications ?? MockNotificationRepository(),
     );

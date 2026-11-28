@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace HealthFinder\Appointments;
 
 use DateTimeImmutable;
-use HealthFinder\Directory\Doctor;
 use HealthFinder\Directory\DoctorRepository;
+use HealthFinder\Events\EventDispatcher;
 use HealthFinder\Shared\BusinessRuleException;
 use HealthFinder\Shared\Clock;
 use HealthFinder\Shared\NotFoundException;
@@ -20,6 +20,7 @@ final class AppointmentService
         private readonly DoctorRepository $doctors,
         private readonly AppointmentRepository $appointments,
         private readonly Clock $clock,
+        private readonly EventDispatcher $events = new EventDispatcher(),
     ) {
     }
 
@@ -56,11 +57,14 @@ final class AppointmentService
 
         $saved = $this->appointments->add($patientId, $doctor->id, $day, $doctor->consultationFee);
 
-        return new Appointment(
+        $appointment = new Appointment(
             $saved['id'], $patientId, $doctor->id, $doctor->name, $day, $saved['serial'],
             Appointment::BOOKED, $doctor->consultationFee,
             Appointment::reportingTime($doctor->schedule[$weekday][0], $saved['serial']),
         );
+        $this->events->dispatch(new AppointmentBooked($appointment));
+
+        return $appointment;
     }
 
     /**
@@ -103,8 +107,10 @@ final class AppointmentService
             throw new BusinessRuleException('TOO_LATE_TO_CANCEL', 'Past appointments cannot be cancelled.');
         }
         $this->appointments->updateStatus($appointment->id, Appointment::CANCELLED);
+        $cancelled = $appointment->withStatus(Appointment::CANCELLED);
+        $this->events->dispatch(new AppointmentCancelled($cancelled));
 
-        return $appointment->withStatus(Appointment::CANCELLED);
+        return $cancelled;
     }
 
     /** @return list<Appointment> */

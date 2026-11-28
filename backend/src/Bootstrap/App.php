@@ -15,9 +15,15 @@ use HealthFinder\Database\ConnectionFactory;
 use HealthFinder\Directory\DirectoryController;
 use HealthFinder\Directory\PdoDoctorRepository;
 use HealthFinder\Directory\PdoHospitalRepository;
+use HealthFinder\Events\EventDispatcher;
 use HealthFinder\Http\Kernel;
 use HealthFinder\Http\Response;
 use HealthFinder\Http\Router;
+use HealthFinder\Notifications\InAppNotifier;
+use HealthFinder\Notifications\LogSmsSender;
+use HealthFinder\Notifications\NotificationController;
+use HealthFinder\Notifications\PdoNotificationRepository;
+use HealthFinder\Notifications\SmsNotifier;
 use HealthFinder\Payments\PaymentController;
 use HealthFinder\Payments\PaymentGatewayFactory;
 use HealthFinder\Payments\PaymentService;
@@ -49,15 +55,25 @@ final class App
         $hospitals = new PdoHospitalRepository($pdo);
         (new DirectoryController($doctors, $hospitals))->register($router);
 
-        $auth = new AuthService(new PdoUserRepository($pdo), new PdoTokenRepository($pdo), $clock);
+        $users = new PdoUserRepository($pdo);
+        $auth = new AuthService($users, new PdoTokenRepository($pdo), $clock);
         (new AuthController($auth))->register($router);
 
+        $events = new EventDispatcher();
         $appointments = new PdoAppointmentRepository($pdo);
-        $appointmentService = new AppointmentService($doctors, $appointments, $clock);
+        $appointmentService = new AppointmentService($doctors, $appointments, $clock, $events);
         (new AppointmentController($appointmentService))->register($router);
 
         $payments = new PaymentService($appointments, new PdoPaymentRepository($pdo), PaymentGatewayFactory::sandbox(), $clock);
         (new PaymentController($payments))->register($router);
+
+        $notifications = new PdoNotificationRepository($pdo);
+        $sms = new LogSmsSender($config['storage_dir'] . '/logs/sms.log');
+        foreach (['appointment.booked', 'appointment.cancelled'] as $event) {
+            $events->subscribe($event, new InAppNotifier($notifications));
+            $events->subscribe($event, new SmsNotifier($users, $sms));
+        }
+        (new NotificationController($notifications))->register($router);
 
         return new Kernel($router, $auth, $config['cors_origin']);
     }
