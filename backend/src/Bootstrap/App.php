@@ -1,0 +1,35 @@
+<?php
+
+declare(strict_types=1);
+
+namespace HealthFinder\Bootstrap;
+
+use HealthFinder\Database\ConnectionFactory;
+use HealthFinder\Http\Kernel;
+use HealthFinder\Http\Response;
+use HealthFinder\Http\Router;
+use PDO;
+
+/**
+ * Composition root: the only place that creates concrete classes and wires
+ * them together. Each module registers its routes here.
+ */
+final class App
+{
+    /** @param array<string, mixed> $config */
+    public static function create(array $config, ?PDO $pdo = null): Kernel
+    {
+        $pdo ??= ConnectionFactory::create($config['db']);
+        $router = new Router();
+
+        $router->get('/api/health', fn () => Response::json([
+            'status' => 'ok',
+            'service' => 'healthfinder-api',
+            'database' => $pdo->query('SELECT 1')->fetchColumn() == 1 ? 'up' : 'down',
+        ]));
+
+        // --- modules ---------------------------------------------------
+
+        return new Kernel($router, null, $config['cors_origin']);
+    }
+}
