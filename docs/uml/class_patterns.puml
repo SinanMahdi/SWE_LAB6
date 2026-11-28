@@ -1,0 +1,98 @@
+@startuml class_patterns
+!pragma layout smetana
+skinparam classAttributeIconSize 0
+left to right direction
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #37474F
+  ArrowColor #37474F
+}
+title Class diagram B - payments and notifications (Factory Method, Adapter, Strategy, Observer)
+
+package "Payments (module 5)" {
+  class PaymentService {
+    +quote(patientId, id): array
+    +pay(patientId, id, input): Payment
+    -policyFor(Appointment): FeePolicy
+  }
+  class PaymentGatewayFactory <<Factory Method>> {
+    +register(method, creator)
+    +create(method): PaymentGateway
+    +{static} sandbox(): PaymentGatewayFactory
+  }
+  interface PaymentGateway {
+    +charge(PaymentRequest): PaymentResult
+  }
+  class BkashGatewayAdapter <<Adapter>> {
+    +charge(PaymentRequest): PaymentResult
+  }
+  interface BkashClient <<Adaptee>> {
+    +createPayment(payload): array
+    +executePayment(paymentId): array
+  }
+  class SandboxBkashClient
+  class SandboxCardGateway
+  class CashAtChamberGateway
+  interface FeePolicy <<Strategy>> {
+    +name(): string
+    +amountPoisha(fee): int
+  }
+  class StandardFee
+  class FollowUpFee
+  interface PaymentRepository
+  class Payment {
+    +amountPoisha: int
+    +status: paid | pending | declined
+  }
+}
+
+package "Events and notifications (module 6)" {
+  class EventDispatcher <<Subject>> {
+    +subscribe(eventName, EventListener)
+    +dispatch(DomainEvent)
+  }
+  interface EventListener <<Observer>> {
+    +handle(DomainEvent)
+  }
+  interface DomainEvent {
+    +name(): string
+  }
+  class AppointmentBooked
+  class AppointmentCancelled
+  class PaymentCompleted
+  class InAppNotifier
+  class SmsNotifier
+  interface NotificationRepository
+  interface SmsSender {
+    +send(phone, text)
+  }
+}
+
+PaymentService --> PaymentGatewayFactory
+PaymentService ..> FeePolicy : chooses strategy
+PaymentService --> PaymentRepository
+PaymentService --> EventDispatcher : publishes
+PaymentGatewayFactory ..> PaymentGateway : creates
+BkashGatewayAdapter ..|> PaymentGateway
+SandboxCardGateway ..|> PaymentGateway
+CashAtChamberGateway ..|> PaymentGateway
+BkashGatewayAdapter o-- BkashClient : adapts
+SandboxBkashClient ..|> BkashClient
+StandardFee ..|> FeePolicy
+FollowUpFee ..|> FeePolicy
+PaymentRepository ..> Payment
+
+EventDispatcher o-- "*" EventListener
+EventDispatcher ..> DomainEvent
+AppointmentBooked ..|> DomainEvent
+AppointmentCancelled ..|> DomainEvent
+PaymentCompleted ..|> DomainEvent
+InAppNotifier ..|> EventListener
+SmsNotifier ..|> EventListener
+InAppNotifier --> NotificationRepository
+SmsNotifier --> SmsSender
+@enduml

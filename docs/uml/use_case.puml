@@ -1,0 +1,47 @@
+@startuml use_case
+left to right direction
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam usecase {
+  BackgroundColor #FFFFFF
+  BorderColor #37474F
+}
+title HealthFinder v2 - use case diagram
+
+actor Guest
+actor Patient
+actor "bKash\n(payment provider)" as Bkash
+actor "SMS provider" as Sms
+Patient -|> Guest
+
+rectangle "HealthFinder" {
+  usecase "Search doctors\n(division, district,\nspeciality, name)" as UC1
+  usecase "View doctor details\nand chamber schedule" as UC2
+  usecase "Search hospitals" as UC3
+  usecase "Register / log in" as UC4
+  usecase "Book a serial" as UC5
+  usecase "View my appointments" as UC6
+  usecase "Cancel a serial" as UC7
+  usecase "Pay consultation fee" as UC8
+  usecase "Read notifications" as UC9
+  usecase "Check availability" as UC10
+  usecase "Send notification" as UC11
+}
+
+Guest --> UC1
+Guest --> UC2
+Guest --> UC3
+Guest --> UC4
+Patient --> UC5
+Patient --> UC6
+Patient --> UC7
+Patient --> UC8
+Patient --> UC9
+UC5 .> UC10 : <<include>>
+UC5 .> UC11 : <<include>>
+UC7 .> UC11 : <<include>>
+UC8 .> UC11 : <<include>>
+UC8 --> Bkash
+UC11 --> Sms
+@enduml

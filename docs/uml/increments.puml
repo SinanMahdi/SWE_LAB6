@@ -1,0 +1,17 @@
+@startgantt increments
+title Incremental model - planned increments in working days (each ends with a working, demo-able release)
+printscale weekly zoom 2
+[Inc 0: Baseline + PHP skeleton + CI] as [I0] lasts 6 days
+[Inc 1: Directory API + Flutter API client] as [I1] lasts 8 days
+[I1] starts at [I0]'s end
+[Inc 2: Accounts (auth)] as [I2] lasts 6 days
+[I2] starts at [I1]'s end
+[Inc 3: Appointments] as [I3] lasts 8 days
+[I3] starts at [I2]'s end
+[Inc 4a: Payments] as [I4a] lasts 7 days
+[I4a] starts at [I3]'s end
+[Inc 4b: Notifications] as [I4b] lasts 7 days
+[I4b] starts at [I3]'s end
+[Inc 5: OpenAPI + Schemathesis, Selenium E2E, docs] as [I5] lasts 8 days
+[I5] starts at [I4a]'s end
+@endgantt

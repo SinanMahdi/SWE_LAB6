@@ -1,0 +1,46 @@
+@startsalt wireframes
+title Low-fidelity prototype (drawn before coding the new screens)
+{+
+  {+
+    <b>1. Log in
+    .
+    Phone number  | "01XXXXXXXXX  "
+    Password      | "********     "
+    [        Log in        ]
+    [ Create an account ]
+    [ Continue as guest ]
+  } | {+
+    <b>2. Home
+    Hello, <name>
+    [   Look for Doctor   ]
+    [  Look for Hospital  ]
+    [   My Appointments   ]
+    [    Notifications    ]
+    [ Log out ]
+  } | {+
+    <b>3. Book a serial
+    Fee: Tk 500
+    Choose a chamber day
+    (X) Sat 5 Dec - 12 left
+    () Mon 7 Dec - 20 left
+    () Tue 8 Dec - 3 left
+    [ Confirm booking ]
+  } | {+
+    <b>4. Pay
+    Amount: Tk 500.00
+    (X) bKash
+    () Card
+    () Pay at the chamber
+    Wallet | "01XXXXXXXXX "
+    [ Pay now ]
+  } | {+
+    <b>5. My appointments
+    {#
+      Doctor | Date | Serial | Status
+      Dr. Jamal Uddin | Sat 5 Dec | 3 | CONFIRMED
+      Dr. N. Jahan | Mon 7 Dec | 1 | BOOKED
+    }
+    { [ Pay ] | [ Cancel ] }
+  }
+}
+@endsalt
