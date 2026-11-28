@@ -88,8 +88,7 @@ final class AppointmentServiceTest extends TestCase
     {
         $this->clock->advance('+4 hours'); // 14:00, chamber ended at 13:00
 
-        $this->expectExceptionObject(new BusinessRuleException('TOO_LATE_TODAY', ''));
-        $this->service->book(7, ['doctorId' => 'D001', 'date' => '2026-12-01']);
+        $this->assertRuleBroken('TOO_LATE_TODAY', fn () => $this->service->book(7, ['doctorId' => 'D001', 'date' => '2026-12-01']));
     }
 
     public function testMalformedDateIsAValidationError(): void
@@ -109,8 +108,7 @@ final class AppointmentServiceTest extends TestCase
         $this->appointments->method('existsActiveFor')->with(7, 'D001', '2026-12-05')->willReturn(true);
         $this->appointments->expects(self::never())->method('add');
 
-        $this->expectExceptionObject(new BusinessRuleException('ALREADY_BOOKED', ''));
-        $this->service->book(7, ['doctorId' => 'D001', 'date' => '2026-12-05']);
+        $this->assertRuleBroken('ALREADY_BOOKED', fn () => $this->service->book(7, ['doctorId' => 'D001', 'date' => '2026-12-05']));
     }
 
     public function testFullDayIsRejected(): void
@@ -118,8 +116,7 @@ final class AppointmentServiceTest extends TestCase
         $this->appointments->method('countActive')->with('D001', '2026-12-05')->willReturn(20);
         $this->appointments->expects(self::never())->method('add');
 
-        $this->expectExceptionObject(new BusinessRuleException('DAY_FULL', ''));
-        $this->service->book(7, ['doctorId' => 'D001', 'date' => '2026-12-05']);
+        $this->assertRuleBroken('DAY_FULL', fn () => $this->service->book(7, ['doctorId' => 'D001', 'date' => '2026-12-05']));
     }
 
     public function testAvailabilityListsOpenDaysWithRemainingSeats(): void
@@ -169,6 +166,16 @@ final class AppointmentServiceTest extends TestCase
             } catch (BusinessRuleException $e) {
                 self::assertSame($rule, $e->rule);
             }
+        }
+    }
+
+    private function assertRuleBroken(string $rule, callable $action): void
+    {
+        try {
+            $action();
+            self::fail("Expected business rule {$rule}");
+        } catch (BusinessRuleException $e) {
+            self::assertSame($rule, $e->rule);
         }
     }
 
