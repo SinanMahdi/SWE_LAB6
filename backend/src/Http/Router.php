@@ -75,4 +75,10 @@ final class Router
     {
         return array_map(fn (array $r) => [$r['method'], $r['pattern']], $this->routes);
     }
+
+    /** @return list<array{method: string, path: string, auth: bool}> used by the OpenAPI contract test */
+    public function describe(): array
+    {
+        return array_map(fn (array $r) => ['method' => $r['method'], 'path' => $r['pattern'], 'auth' => $r['auth']], $this->routes);
+    }
 }
