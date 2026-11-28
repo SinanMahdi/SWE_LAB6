@@ -97,7 +97,8 @@ final class PaymentServiceTest extends TestCase
     {
         $this->appointments->method('find')->willReturn(self::appointment('booked'));
         $this->gateway->method('charge')->willReturn(PaymentResult::declined('Insufficient Balance'));
-        $this->payments->expects(self::once())->method('record')->with(31, 'bkash', 800.0, 'declined');
+        $this->payments->expects(self::once())->method('record')->with(31, 'bkash', 800.0, 'declined')
+            ->willReturn(new Payment(5, 31, 'bkash', 800.0, 'declined', null, 'standard'));
         $this->appointments->expects(self::never())->method('updateStatus');
 
         try {
