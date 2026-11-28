@@ -18,6 +18,10 @@ use HealthFinder\Directory\PdoHospitalRepository;
 use HealthFinder\Http\Kernel;
 use HealthFinder\Http\Response;
 use HealthFinder\Http\Router;
+use HealthFinder\Payments\PaymentController;
+use HealthFinder\Payments\PaymentGatewayFactory;
+use HealthFinder\Payments\PaymentService;
+use HealthFinder\Payments\PdoPaymentRepository;
 use HealthFinder\Shared\SystemClock;
 use PDO;
 
@@ -51,6 +55,9 @@ final class App
         $appointments = new PdoAppointmentRepository($pdo);
         $appointmentService = new AppointmentService($doctors, $appointments, $clock);
         (new AppointmentController($appointmentService))->register($router);
+
+        $payments = new PaymentService($appointments, new PdoPaymentRepository($pdo), PaymentGatewayFactory::sandbox(), $clock);
+        (new PaymentController($payments))->register($router);
 
         return new Kernel($router, $auth, $config['cors_origin']);
     }
