@@ -108,6 +108,34 @@ final class KernelTest extends TestCase
         self::assertSame(401, $response->status);
     }
 
+    public function testMethodNotAllowedListsAllowedMethodsInAllowHeader(): void
+    {
+        // Found by Schemathesis (ST204): RFC 9110 requires Allow on every 405.
+        $this->router->get('/api/doctors', fn () => Response::json([]));
+        $this->router->post('/api/doctors', fn () => Response::json([]));
+
+        $response = (new Kernel($this->router))->handle(new Request('TRACE', '/api/doctors'));
+
+        self::assertSame(405, $response->status);
+        self::assertSame('GET, POST', $response->headers['Allow'] ?? null);
+    }
+
+    public function testPhpWarningsBecomeJson500InsteadOfLeakingIntoTheBody(): void
+    {
+        // Found by Schemathesis (ST109): {"doctorId": {}} printed "Array to string
+        // conversion" with the server path in front of the JSON.
+        $this->router->post('/api/things', function (Request $r): Response {
+            return Response::json(['id' => (string) $r->input('doctorId')]);
+        });
+        $kernel = new Kernel($this->router, logger: static function (string $line): void {
+        });
+
+        $response = $kernel->handle(new Request('POST', '/api/things', body: ['doctorId' => []]));
+
+        self::assertSame(500, $response->status);
+        self::assertSame('SERVER_ERROR', $response->body['error']['code']);
+    }
+
     public function testUnexpectedErrorsGive500WithoutLeakingDetails(): void
     {
         $this->router->get('/api/boom', function (): never {
