@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:healthfinder/core/app_scope.dart';
 import 'package:healthfinder/core/config.dart';
 import 'package:healthfinder/screens/login_screen.dart';
@@ -6,6 +8,11 @@ import 'package:healthfinder/screens/start_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  if (kIsWeb) {
+    // Build the accessibility tree on the web: screen readers can read the
+    // canvas-drawn UI, and Selenium can find and click real DOM elements.
+    SemanticsBinding.instance.ensureSemantics();
+  }
   final services = AppServices.live(AppConfig.apiBaseUrl);
   await services.session.restore();
   runApp(AppScope(services: services, child: const HealthFinderApp()));
