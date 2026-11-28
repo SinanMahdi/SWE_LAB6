@@ -5,6 +5,7 @@ import 'package:healthfinder/repositories/appointment_repository.dart';
 import 'package:healthfinder/repositories/auth_repository.dart';
 import 'package:healthfinder/repositories/doctor_repository.dart';
 import 'package:healthfinder/repositories/hospital_repository.dart';
+import 'package:healthfinder/repositories/payment_repository.dart';
 
 /// Everything the screens need from the outside world. Production code
 /// uses [AppServices.live]; tests pass mocks to the plain constructor.
@@ -14,6 +15,7 @@ class AppServices {
     required this.hospitals,
     required this.session,
     required this.appointments,
+    required this.payments,
   });
 
   factory AppServices.live(String baseUrl) {
@@ -25,6 +27,7 @@ class AppServices {
       hospitals: ApiHospitalRepository(api),
       session: session,
       appointments: ApiAppointmentRepository(api),
+      payments: ApiPaymentRepository(api),
     );
   }
 
@@ -32,6 +35,7 @@ class AppServices {
   final HospitalRepository hospitals;
   final SessionController session;
   final AppointmentRepository appointments;
+  final PaymentRepository payments;
 }
 
 /// Makes [AppServices] available to every screen (simple dependency injection).
