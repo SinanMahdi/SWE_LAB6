@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:healthfinder/core/app_scope.dart';
 import 'package:healthfinder/models/doctor_model.dart';
+import 'package:healthfinder/screens/booking_screen.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -69,6 +71,18 @@ class _DoctorDetailsScreenState extends State<DoctorDetailsScreen> {
         ),
       );
     }
+  }
+
+  /// v1 only opened the phone dialer; v2 books a serial in the app.
+  void _openBooking(Doctor doctor) {
+    if (!AppScope.of(context).session.isLoggedIn) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please log in to book an appointment.')),
+      );
+      return;
+    }
+    Navigator.push(
+        context, MaterialPageRoute(builder: (_) => BookingScreen(doctor: doctor)));
   }
 
   @override
@@ -185,7 +199,7 @@ class _DoctorDetailsScreenState extends State<DoctorDetailsScreen> {
             SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
-                icon: const Icon(Icons.phone),
+                icon: const Icon(Icons.event_available),
                 label: Text(
                   'Book an Appointment',
                   style: GoogleFonts.openSans(
@@ -197,6 +211,18 @@ class _DoctorDetailsScreenState extends State<DoctorDetailsScreen> {
                     borderRadius: BorderRadius.circular(10),
                   ),
                   backgroundColor: Colors.blueAccent,
+                ),
+                onPressed: () => _openBooking(doctor),
+              ),
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                icon: const Icon(Icons.phone),
+                label: const Text('Call the chamber'),
+                style: OutlinedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 14),
                 ),
                 onPressed: () async {
                   await _launchDialer(doctor.contact);

@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace HealthFinder\Bootstrap;
 
+use HealthFinder\Appointments\AppointmentController;
+use HealthFinder\Appointments\AppointmentService;
+use HealthFinder\Appointments\PdoAppointmentRepository;
 use HealthFinder\Auth\AuthController;
 use HealthFinder\Auth\AuthService;
 use HealthFinder\Auth\PdoTokenRepository;
@@ -44,6 +47,10 @@ final class App
 
         $auth = new AuthService(new PdoUserRepository($pdo), new PdoTokenRepository($pdo), $clock);
         (new AuthController($auth))->register($router);
+
+        $appointments = new PdoAppointmentRepository($pdo);
+        $appointmentService = new AppointmentService($doctors, $appointments, $clock);
+        (new AppointmentController($appointmentService))->register($router);
 
         return new Kernel($router, $auth, $config['cors_origin']);
     }

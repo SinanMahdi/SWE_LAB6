@@ -4,7 +4,6 @@ import 'package:healthfinder/core/api_client.dart';
 import 'package:healthfinder/core/app_scope.dart';
 import 'package:healthfinder/models/directory_query.dart';
 import 'package:healthfinder/models/doctor_model.dart';
-import 'package:healthfinder/core/session.dart';
 import 'package:healthfinder/screens/filtered_doctors_screen.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -18,11 +17,7 @@ void main() {
   setUp(() => doctors = MockDoctorRepository());
 
   Widget harness() => AppScope(
-        services: AppServices(
-          doctors: doctors,
-          hospitals: MockHospitalRepository(),
-          session: SessionController(MockAuthRepository(), MemorySessionStore()),
-        ),
+        services: testServices(doctors: doctors),
         child: const MaterialApp(
           home: FilteredDoctorsScreen(query: DirectoryQuery(name: 'jamal')),
         ),
