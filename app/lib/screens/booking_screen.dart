@@ -4,6 +4,7 @@ import 'package:healthfinder/core/app_scope.dart';
 import 'package:healthfinder/models/appointment.dart';
 import 'package:healthfinder/models/doctor_model.dart';
 import 'package:healthfinder/screens/my_appointments_screen.dart';
+import 'package:healthfinder/screens/payment_screen.dart';
 
 /// Pick one of the doctor's next open chamber days and take a serial.
 class BookingScreen extends StatefulWidget {
@@ -131,6 +132,12 @@ class _BookingScreenState extends State<BookingScreen> {
           ),
           const SizedBox(height: 32),
           ElevatedButton(
+            onPressed: () => Navigator.pushReplacement(context,
+                MaterialPageRoute(builder: (_) => PaymentScreen(appointment: a))),
+            child: const Text('Pay now'),
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton(
             onPressed: () => Navigator.pushReplacement(context,
                 MaterialPageRoute(builder: (_) => const MyAppointmentsScreen())),
             child: const Text('My appointments'),

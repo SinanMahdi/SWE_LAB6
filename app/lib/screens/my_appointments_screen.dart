@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:healthfinder/core/api_client.dart';
 import 'package:healthfinder/core/app_scope.dart';
 import 'package:healthfinder/models/appointment.dart';
+import 'package:healthfinder/screens/payment_screen.dart';
 import 'package:healthfinder/widgets/async_list_view.dart';
 
 class MyAppointmentsScreen extends StatefulWidget {
@@ -37,6 +38,12 @@ class _MyAppointmentsScreenState extends State<MyAppointmentsScreen> {
     }
   }
 
+  Future<void> _pay(Appointment a) async {
+    await Navigator.push(
+        context, MaterialPageRoute(builder: (_) => PaymentScreen(appointment: a)));
+    if (mounted) setState(() => _listKey = UniqueKey()); // status may have changed
+  }
+
   @override
   Widget build(BuildContext context) {
     final repository = AppScope.of(context).appointments;
@@ -47,17 +54,20 @@ class _MyAppointmentsScreenState extends State<MyAppointmentsScreen> {
         load: repository.mine,
         emptyMessage: 'You have no appointments yet.',
         countLabel: (n) => '$n appointment(s)',
-        itemBuilder: (context, a) => _AppointmentCard(appointment: a, onCancel: () => _cancel(a)),
+        itemBuilder: (context, a) =>
+            _AppointmentCard(appointment: a, onCancel: () => _cancel(a), onPay: () => _pay(a)),
       ),
     );
   }
 }
 
 class _AppointmentCard extends StatelessWidget {
-  const _AppointmentCard({required this.appointment, required this.onCancel});
+  const _AppointmentCard(
+      {required this.appointment, required this.onCancel, required this.onPay});
 
   final Appointment appointment;
   final VoidCallback onCancel;
+  final VoidCallback onPay;
 
   @override
   Widget build(BuildContext context) {
@@ -79,6 +89,11 @@ class _AppointmentCard extends StatelessWidget {
           children: [
             Text(a.status.name.toUpperCase(),
                 style: TextStyle(color: colors[a.status], fontWeight: FontWeight.bold)),
+            if (a.status == AppointmentStatus.booked && a.canCancel(DateTime.now()))
+              InkWell(
+                onTap: onPay,
+                child: const Text('Pay', style: TextStyle(color: Colors.blue)),
+              ),
             if (a.canCancel(DateTime.now()))
               InkWell(
                 onTap: onCancel,

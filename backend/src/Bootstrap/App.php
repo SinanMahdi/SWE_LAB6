@@ -24,6 +24,10 @@ use HealthFinder\Notifications\LogSmsSender;
 use HealthFinder\Notifications\NotificationController;
 use HealthFinder\Notifications\PdoNotificationRepository;
 use HealthFinder\Notifications\SmsNotifier;
+use HealthFinder\Payments\PaymentController;
+use HealthFinder\Payments\PaymentGatewayFactory;
+use HealthFinder\Payments\PaymentService;
+use HealthFinder\Payments\PdoPaymentRepository;
 use HealthFinder\Shared\SystemClock;
 use PDO;
 
@@ -59,6 +63,9 @@ final class App
         $appointments = new PdoAppointmentRepository($pdo);
         $appointmentService = new AppointmentService($doctors, $appointments, $clock, $events);
         (new AppointmentController($appointmentService))->register($router);
+
+        $payments = new PaymentService($appointments, new PdoPaymentRepository($pdo), PaymentGatewayFactory::sandbox(), $clock);
+        (new PaymentController($payments))->register($router);
 
         $notifications = new PdoNotificationRepository($pdo);
         $sms = new LogSmsSender($config['storage_dir'] . '/logs/sms.log');
