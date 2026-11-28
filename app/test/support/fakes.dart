@@ -1,0 +1,28 @@
+import 'package:healthfinder/core/session.dart';
+import 'package:healthfinder/models/app_user.dart';
+import 'package:healthfinder/repositories/auth_repository.dart';
+import 'package:healthfinder/repositories/doctor_repository.dart';
+import 'package:healthfinder/repositories/hospital_repository.dart';
+import 'package:mocktail/mocktail.dart';
+
+class MockAuthRepository extends Mock implements AuthRepository {}
+
+class MockDoctorRepository extends Mock implements DoctorRepository {}
+
+class MockHospitalRepository extends Mock implements HospitalRepository {}
+
+/// In-memory replacement for SharedPreferences.
+class MemorySessionStore implements SessionStore {
+  StoredSession? saved;
+
+  @override
+  Future<StoredSession?> read() async => saved;
+
+  @override
+  Future<void> write(StoredSession session) async => saved = session;
+
+  @override
+  Future<void> clear() async => saved = null;
+}
+
+const demoUser = AppUser(id: 1, name: 'Demo Patient', phone: '01712345678');
