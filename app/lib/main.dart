@@ -16,7 +16,6 @@ class HealthFinderApp extends StatelessWidget {
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
           seedColor: const Color(0xFF2196F3), // Medical Blue
-          background: const Color(0xFFF5F5F5), // Light grey
           onPrimary: Colors.white,
           secondary: const Color(0xFF4DB6AC), // Soft Teal
           error: const Color(0xFFE53935), // Red for alerts

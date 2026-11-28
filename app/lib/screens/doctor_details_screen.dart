@@ -32,11 +32,14 @@ class _DoctorDetailsScreenState extends State<DoctorDetailsScreen> {
       return;
     }
     var status = await Permission.phone.request();
+    if (!mounted) return;
 
     if (status.isGranted) {
       final Uri uri = Uri.parse('tel:$phoneNumber');
       try {
-        if (await canLaunchUrl(uri)) {
+        final canLaunch = await canLaunchUrl(uri);
+        if (!mounted) return;
+        if (canLaunch) {
           await launchUrl(uri, mode: LaunchMode.externalApplication);
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -44,6 +47,7 @@ class _DoctorDetailsScreenState extends State<DoctorDetailsScreen> {
           );
         }
       } catch (e) {
+        if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Error occurred: ${e.toString()}')),
         );

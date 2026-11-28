@@ -1,3 +1,7 @@
+// Enum names mirror the codes stored in the database and sent by the API
+// (e.g. "general_physician"), so they keep snake_case on purpose.
+// ignore_for_file: constant_identifier_names
+
 enum Divisions {
   barisal,
   chattogram,
