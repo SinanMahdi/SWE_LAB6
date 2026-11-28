@@ -37,15 +37,16 @@ final class PaymentServiceTest extends TestCase
         $factory->register('bkash', fn () => $this->gateway);   // the mock goes in through the factory
         $this->service = new PaymentService($this->appointments, $this->payments, $factory, new FixedClock('2026-12-01 10:00'));
         $this->payments->method('record')->willReturnCallback(
-            fn (int $appointmentId, string $method, float $amount, string $status, ?string $ref, string $policy) =>
+            fn (int $appointmentId, string $method, int $amount, string $status, ?string $ref, string $policy) =>
                 new Payment(5, $appointmentId, $method, $amount, $status, $ref, $policy)
         );
     }
 
     public function testFeeStrategiesComputeTheAmount(): void
     {
-        self::assertSame(800.0, (new StandardFee())->amount(800));
-        self::assertSame(400.0, (new FollowUpFee())->amount(800));
+        self::assertSame(80000, (new StandardFee())->amountPoisha(800));
+        self::assertSame(40000, (new FollowUpFee())->amountPoisha(800));
+        self::assertSame(37550, (new FollowUpFee())->amountPoisha(751), 'odd fees stay exact');
     }
 
     public function testFirstVisitPaysTheStandardFeeAndConfirmsTheSerial(): void
@@ -53,7 +54,7 @@ final class PaymentServiceTest extends TestCase
         $this->appointments->method('find')->willReturn(self::appointment('booked'));
         $this->payments->method('hasPaidVisit')->willReturn(false);
         $this->gateway->expects(self::once())->method('charge')
-            ->with(self::callback(fn (PaymentRequest $r) => $r->amount === 800.0 && $r->invoice === 'HF-31'))
+            ->with(self::callback(fn (PaymentRequest $r) => $r->amountPoisha === 80000 && $r->invoice === 'HF-31'))
             ->willReturn(PaymentResult::paid('TRX9'));
         $this->appointments->expects(self::once())->method('updateStatus')->with(31, 'confirmed');
 
@@ -72,7 +73,7 @@ final class PaymentServiceTest extends TestCase
 
         $quote = $this->service->quote(7, 31);
 
-        self::assertSame(['policy' => 'follow_up', 'amount' => 400.0], $quote);
+        self::assertSame(['policy' => 'follow_up', 'amountPoisha' => 40000], $quote);
     }
 
     public function testCancelledOrAlreadyPaidSerialsCannotBePaid(): void
@@ -97,8 +98,8 @@ final class PaymentServiceTest extends TestCase
     {
         $this->appointments->method('find')->willReturn(self::appointment('booked'));
         $this->gateway->method('charge')->willReturn(PaymentResult::declined('Insufficient Balance'));
-        $this->payments->expects(self::once())->method('record')->with(31, 'bkash', 800.0, 'declined')
-            ->willReturn(new Payment(5, 31, 'bkash', 800.0, 'declined', null, 'standard'));
+        $this->payments->expects(self::once())->method('record')->with(31, 'bkash', 80000, 'declined')
+            ->willReturn(new Payment(5, 31, 'bkash', 80000, 'declined', null, 'standard'));
         $this->appointments->expects(self::never())->method('updateStatus');
 
         try {

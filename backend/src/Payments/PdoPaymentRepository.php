@@ -12,13 +12,13 @@ final class PdoPaymentRepository implements PaymentRepository
     {
     }
 
-    public function record(int $appointmentId, string $method, float $amount, string $status, ?string $reference, string $policy): Payment
+    public function record(int $appointmentId, string $method, int $amountPoisha, string $status, ?string $reference, string $policy): Payment
     {
         $this->pdo->prepare(
-            'INSERT INTO payments (appointment_id, method, amount, status, transaction_ref, fee_policy) VALUES (?, ?, ?, ?, ?, ?)'
-        )->execute([$appointmentId, $method, $amount, $status, $reference, $policy]);
+            'INSERT INTO payments (appointment_id, method, amount_poisha, status, transaction_ref, fee_policy) VALUES (?, ?, ?, ?, ?, ?)'
+        )->execute([$appointmentId, $method, $amountPoisha, $status, $reference, $policy]);
 
-        return new Payment((int) $this->pdo->lastInsertId(), $appointmentId, $method, $amount, $status, $reference, $policy);
+        return new Payment((int) $this->pdo->lastInsertId(), $appointmentId, $method, $amountPoisha, $status, $reference, $policy);
     }
 
     public function hasPaidVisit(int $patientId, string $doctorId, string $from, string $to): bool

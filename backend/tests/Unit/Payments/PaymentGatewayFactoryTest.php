@@ -50,19 +50,19 @@ final class PaymentGatewayFactoryTest extends TestCase
     {
         $card = new SandboxCardGateway();
 
-        $ok = $card->charge(new PaymentRequest(500.0, 'HF-1', ['cardNumber' => '4242 4242 4242 4242']));
-        $declined = $card->charge(new PaymentRequest(500.0, 'HF-1', ['cardNumber' => '4000000000000002']));
+        $ok = $card->charge(new PaymentRequest(50000, 'HF-1', ['cardNumber' => '4242 4242 4242 4242']));
+        $declined = $card->charge(new PaymentRequest(50000, 'HF-1', ['cardNumber' => '4000000000000002']));
 
         self::assertSame('paid', $ok->status);
         self::assertStringEndsWith('4242', (string) $ok->reference);
         self::assertSame('declined', $declined->status);
 
         $this->expectException(ValidationException::class);
-        $card->charge(new PaymentRequest(500.0, 'HF-1', ['cardNumber' => '4242424242424241']));
+        $card->charge(new PaymentRequest(50000, 'HF-1', ['cardNumber' => '4242424242424241']));
     }
 
     public function testCashIsPendingUntilPaidAtTheChamber(): void
     {
-        self::assertSame('pending', (new CashAtChamberGateway())->charge(new PaymentRequest(500.0, 'HF-1', []))->status);
+        self::assertSame('pending', (new CashAtChamberGateway())->charge(new PaymentRequest(50000, 'HF-1', []))->status);
     }
 }

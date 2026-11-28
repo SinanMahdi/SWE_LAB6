@@ -18,7 +18,7 @@ final class PdoPaymentRepositoryTest extends DatabaseTestCase
         $payments = new PdoPaymentRepository(self::$pdo);
 
         $first = $appointments->add($patient, 'B001', '2026-11-14', 500)['id'];
-        $payments->record($first, 'bkash', 500.0, 'paid', 'TRX1', 'standard');
+        $payments->record($first, 'bkash', 50000, 'paid', 'TRX1', 'standard');
 
         self::assertFalse($payments->hasPaidVisit($patient, 'B001', '2026-11-05', '2026-12-04'), 'still only booked');
 

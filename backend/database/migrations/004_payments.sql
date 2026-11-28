@@ -3,7 +3,7 @@ CREATE TABLE payments (
     id              INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     appointment_id  INT UNSIGNED NOT NULL,
     method          VARCHAR(20)   NOT NULL,
-    amount          DECIMAL(10,2) NOT NULL COMMENT 'taka',
+    amount_poisha   INT UNSIGNED  NOT NULL COMMENT '1 taka = 100 poisha; integer, never float',
     status          ENUM('paid', 'pending', 'declined') NOT NULL,
     transaction_ref VARCHAR(64)   NULL,
     fee_policy      VARCHAR(20)   NOT NULL,

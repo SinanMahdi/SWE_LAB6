@@ -11,8 +11,8 @@ final class StandardFee implements FeePolicy
         return 'standard';
     }
 
-    public function amount(int $consultationFee): float
+    public function amountPoisha(int $consultationFee): int
     {
-        return (float) $consultationFee;
+        return Money::fromTaka($consultationFee);
     }
 }

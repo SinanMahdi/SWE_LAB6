@@ -8,7 +8,7 @@ final class PaymentRequest
 {
     /** @param array<string, mixed> $details method-specific input (wallet, cardNumber) */
     public function __construct(
-        public readonly float $amount,
+        public readonly int $amountPoisha,
         public readonly string $invoice,
         public readonly array $details,
     ) {

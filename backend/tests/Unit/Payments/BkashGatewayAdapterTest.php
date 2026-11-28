@@ -39,7 +39,7 @@ final class BkashGatewayAdapterTest extends TestCase
             ->willReturn(['statusCode' => '0000', 'transactionStatus' => 'Completed', 'trxID' => 'TRX9']);
 
         $result = (new BkashGatewayAdapter($this->client))
-            ->charge(new PaymentRequest(500.0, 'HF-31', ['wallet' => '01712345678']));
+            ->charge(new PaymentRequest(50000, 'HF-31', ['wallet' => '01712345678']));
 
         self::assertSame('paid', $result->status);
         self::assertSame('TRX9', $result->reference);
@@ -55,7 +55,7 @@ final class BkashGatewayAdapterTest extends TestCase
             ->willReturn(['statusCode' => '0000', 'transactionStatus' => 'Completed', 'trxID' => 'TRX1']);
 
         (new BkashGatewayAdapter($this->client))
-            ->charge(new PaymentRequest(1000.0, 'HF-1', ['wallet' => '01712345678']));
+            ->charge(new PaymentRequest(100000, 'HF-1', ['wallet' => '01712345678']));
     }
 
     public function testFailedExecutionBecomesADeclinedResult(): void
@@ -65,7 +65,7 @@ final class BkashGatewayAdapterTest extends TestCase
             ->willReturn(['statusCode' => '2023', 'statusMessage' => 'Insufficient Balance']);
 
         $result = (new BkashGatewayAdapter($this->client))
-            ->charge(new PaymentRequest(500.0, 'HF-1', ['wallet' => '01700000000']));
+            ->charge(new PaymentRequest(50000, 'HF-1', ['wallet' => '01700000000']));
 
         self::assertSame('declined', $result->status);
         self::assertSame('Insufficient Balance', $result->message);
@@ -77,7 +77,7 @@ final class BkashGatewayAdapterTest extends TestCase
         $this->client->expects(self::never())->method('executePayment');
 
         $result = (new BkashGatewayAdapter($this->client))
-            ->charge(new PaymentRequest(500.0, 'HF-1', ['wallet' => '01712345678']));
+            ->charge(new PaymentRequest(50000, 'HF-1', ['wallet' => '01712345678']));
 
         self::assertSame('declined', $result->status);
     }
@@ -87,6 +87,6 @@ final class BkashGatewayAdapterTest extends TestCase
         $this->client->expects(self::never())->method('createPayment');
 
         $this->expectException(ValidationException::class);
-        (new BkashGatewayAdapter($this->client))->charge(new PaymentRequest(500.0, 'HF-1', ['wallet' => '123']));
+        (new BkashGatewayAdapter($this->client))->charge(new PaymentRequest(50000, 'HF-1', ['wallet' => '123']));
     }
 }

@@ -30,7 +30,7 @@ final class BkashGatewayAdapter implements PaymentGateway
         $created = $this->client->createPayment([
             'mode' => '0011',
             'payerReference' => $wallet,
-            'amount' => number_format($request->amount, 2),
+            'amount' => Money::format($request->amountPoisha),
             'currency' => 'BDT',
             'intent' => 'sale',
             'merchantInvoiceNumber' => $request->invoice,

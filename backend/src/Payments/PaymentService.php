@@ -21,13 +21,13 @@ final class PaymentService
     ) {
     }
 
-    /** @return array{policy: string, amount: float} */
+    /** @return array{policy: string, amountPoisha: int} */
     public function quote(int $patientId, int $appointmentId): array
     {
         $appointment = $this->ownedBy($patientId, $appointmentId);
         $policy = $this->policyFor($appointment);
 
-        return ['policy' => $policy->name(), 'amount' => $policy->amount($appointment->fee)];
+        return ['policy' => $policy->name(), 'amountPoisha' => $policy->amountPoisha($appointment->fee)];
     }
 
     /** @param array<string, mixed> $input method + method-specific details */
@@ -44,7 +44,7 @@ final class PaymentService
         $method = (string) ($input['method'] ?? '');
         $gateway = $this->gateways->create($method);
         $policy = $this->policyFor($appointment);
-        $amount = $policy->amount($appointment->fee);
+        $amount = $policy->amountPoisha($appointment->fee);
 
         $result = $gateway->charge(new PaymentRequest($amount, 'HF-' . $appointment->id, $input));
         $payment = $this->payments->record($appointment->id, $method, $amount, $result->status, $result->reference, $policy->name());

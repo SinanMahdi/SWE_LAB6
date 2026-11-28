@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:healthfinder/core/api_client.dart';
 import 'package:healthfinder/core/app_scope.dart';
+import 'package:healthfinder/core/money.dart';
 import 'package:healthfinder/models/appointment.dart';
 import 'package:healthfinder/models/payment.dart';
 
@@ -85,7 +86,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
             Text('${a.doctorName} · ${shortDate(a.date)} · Serial ${a.serial}',
                 style: theme.textTheme.titleMedium),
             const SizedBox(height: 8),
-            Text('Amount: ৳${quote.amount.toStringAsFixed(2)}',
+            Text('Amount: ${formatTaka(quote.amountPoisha)}',
                 style: theme.textTheme.headlineSmall),
             if (quote.policy == 'follow_up')
               const Text('Follow-up visit within 30 days: half fee.'),
@@ -143,8 +144,8 @@ class _PaymentScreenState extends State<PaymentScreen> {
           const SizedBox(height: 8),
           Text(
             paid
-                ? 'Paid ৳${r.amount.toStringAsFixed(2)} by ${r.method}. Transaction: ${r.reference}'
-                : 'Please pay ৳${r.amount.toStringAsFixed(2)} at the chamber.',
+                ? 'Paid ${formatTaka(r.amountPoisha)} by ${r.method}. Transaction: ${r.reference}'
+                : 'Please pay ${formatTaka(r.amountPoisha)} at the chamber.',
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 24),

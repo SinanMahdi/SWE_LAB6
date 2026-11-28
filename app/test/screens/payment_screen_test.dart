@@ -17,7 +17,7 @@ void main() {
   setUp(() {
     payments = MockPaymentRepository();
     when(() => payments.quote(31))
-        .thenAnswer((_) async => const PaymentQuote(policy: 'standard', amount: 500.0));
+        .thenAnswer((_) async => const PaymentQuote(policy: 'standard', amountPoisha: 50000));
   });
 
   Future<void> pump(WidgetTester tester) async {
@@ -40,7 +40,7 @@ void main() {
 
   testWidgets('bKash payment sends the wallet and shows the transaction id', (tester) async {
     when(() => payments.pay(31, 'bkash', any())).thenAnswer((_) async => const PaymentReceipt(
-        status: 'paid', amount: 500.0, reference: 'TRX9', method: 'bkash'));
+        status: 'paid', amountPoisha: 50000, reference: 'TRX9', method: 'bkash'));
     await pump(tester);
 
     await tester.enterText(find.widgetWithText(TextField, 'bKash wallet number'), '01712345678');

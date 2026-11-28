@@ -14,8 +14,8 @@ final class FollowUpFee implements FeePolicy
         return 'follow_up';
     }
 
-    public function amount(int $consultationFee): float
+    public function amountPoisha(int $consultationFee): int
     {
-        return $consultationFee * 0.5;
+        return intdiv(Money::fromTaka($consultationFee), 2);
     }
 }

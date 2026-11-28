@@ -13,6 +13,9 @@ interface FeePolicy
 {
     public function name(): string;
 
-    /** @param int $consultationFee whole taka */
-    public function amount(int $consultationFee): float;
+    /**
+     * @param int $consultationFee whole taka
+     * @return int amount to charge in poisha
+     */
+    public function amountPoisha(int $consultationFee): int;
 }
