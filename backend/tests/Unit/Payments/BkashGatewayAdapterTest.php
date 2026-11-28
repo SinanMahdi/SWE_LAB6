@@ -45,6 +45,19 @@ final class BkashGatewayAdapterTest extends TestCase
         self::assertSame('TRX9', $result->reference);
     }
 
+    public function testFeesOfOneThousandTakaOrMoreAreSentWithoutThousandsSeparator(): void
+    {
+        // Review feedback on the payments PR: bKash expects "1000.00", not "1,000.00".
+        $this->client->expects(self::once())->method('createPayment')
+            ->with(self::callback(fn (array $payload) => $payload['amount'] === '1000.00'))
+            ->willReturn(['statusCode' => '0000', 'paymentID' => 'PAY1']);
+        $this->client->method('executePayment')
+            ->willReturn(['statusCode' => '0000', 'transactionStatus' => 'Completed', 'trxID' => 'TRX1']);
+
+        (new BkashGatewayAdapter($this->client))
+            ->charge(new PaymentRequest(1000.0, 'HF-1', ['wallet' => '01712345678']));
+    }
+
     public function testFailedExecutionBecomesADeclinedResult(): void
     {
         $this->client->method('createPayment')->willReturn(['statusCode' => '0000', 'paymentID' => 'PAY1']);
