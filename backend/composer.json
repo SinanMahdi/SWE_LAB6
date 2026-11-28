@@ -26,7 +26,7 @@
         "test": "phpunit --testsuite unit",
         "test:all": "phpunit",
         "migrate": "php bin/migrate.php",
-        "serve": "php -S localhost:8000 -t public public/index.php"
+        "serve": "php -d display_errors=stderr -d enable_post_data_reading=0 -S localhost:8000 -t public public/index.php"
     },
     "config": {
         "sort-packages": true

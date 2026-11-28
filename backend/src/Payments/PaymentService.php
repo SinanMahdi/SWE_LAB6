@@ -45,6 +45,9 @@ final class PaymentService
         }
 
         $method = Input::string($input, 'method');
+        foreach (['wallet', 'cardNumber'] as $detail) {
+            Input::string($input, $detail); // contract: text when given, even if this method ignores it
+        }
         $gateway = $this->gateways->create($method);
         $policy = $this->policyFor($appointment);
         $amount = $policy->amountPoisha($appointment->fee);

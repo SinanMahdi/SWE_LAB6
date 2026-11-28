@@ -58,6 +58,8 @@ final class AuthServiceTest extends TestCase
         yield 'phone not 01[3-9]' => [['name' => 'Rafi', 'phone' => '01212345678', 'password' => 'secret123'], 'phone'];
         yield 'password too short' => [['name' => 'Rafi', 'phone' => '01712345678', 'password' => 'abc12'], 'password'];
         yield 'password without digit' => [['name' => 'Rafi', 'phone' => '01712345678', 'password' => 'abcdefgh'], 'password'];
+        // bcrypt silently ignores bytes after 72, so longer passwords are refused (contract: maxLength 72)
+        yield 'password over 72 bytes' => [['name' => 'Rafi', 'phone' => '01712345678', 'password' => str_repeat('a1', 37)], 'password'];
     }
 
     /** @param array<string, string> $input */

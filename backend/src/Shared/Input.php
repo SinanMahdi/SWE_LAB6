@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace HealthFinder\Shared;
 
 /**
- * Safe reads from a decoded JSON body. JSON can carry arrays or objects
- * where text is expected; casting those with (string) raised PHP warnings
- * (found by Schemathesis), so non-scalars become a 422 for that field.
+ * Safe, contract-first reads from a decoded JSON body. openapi.yaml says
+ * these fields are strings, so anything else (object, list, number,
+ * boolean) is a 422 for that field. Missing or null means "not given".
+ * Found with Schemathesis: (string) casts of arrays printed PHP warnings,
+ * and numbers slipped through where the contract says string.
  */
 final class Input
 {
@@ -15,11 +17,10 @@ final class Input
     public static function string(array $data, string $key, bool $trim = true): string
     {
         $value = $data[$key] ?? '';
-        if (is_array($value) || is_object($value)) {
+        if (!is_string($value)) {
             throw new ValidationException([$key => 'Must be text.']);
         }
-        $text = is_bool($value) ? ($value ? 'true' : 'false') : (string) $value;
 
-        return $trim ? trim($text) : $text;
+        return $trim ? trim($value) : $value;
     }
 }

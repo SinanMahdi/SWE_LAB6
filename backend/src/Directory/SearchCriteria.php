@@ -14,6 +14,8 @@ final class SearchCriteria
 {
     public const MAX_NAME = 50;
     public const MAX_PER_PAGE = 50;
+    /** Larger pages overflowed (page - 1) * perPage into a float (Schemathesis). */
+    public const MAX_PAGE = 10000;
 
     private function __construct(
         public readonly ?string $division,
@@ -54,7 +56,7 @@ final class SearchCriteria
         if ($name !== null && mb_strlen($name) > self::MAX_NAME) {
             $errors['name'] = 'Name can be at most ' . self::MAX_NAME . ' characters.';
         }
-        $page = self::positiveInt($text('page'), 1, PHP_INT_MAX, 'page', $errors);
+        $page = self::positiveInt($text('page'), 1, self::MAX_PAGE, 'page', $errors);
         $perPage = self::positiveInt($text('perPage'), 20, self::MAX_PER_PAGE, 'perPage', $errors);
 
         if ($errors !== []) {
@@ -75,7 +77,7 @@ final class SearchCriteria
         if ($raw === null) {
             return $default;
         }
-        if (!ctype_digit($raw) || (int) $raw < 1 || (int) $raw > $max) {
+        if (!ctype_digit($raw) || strlen($raw) > 6 || (int) $raw < 1 || (int) $raw > $max) {
             $errors[$field] = "Must be a whole number from 1 to {$max}.";
 
             return $default;

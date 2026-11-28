@@ -50,8 +50,8 @@ final class AuthService implements Authenticator
         if (!self::isBangladeshMobile($phone)) {
             $errors['phone'] = 'Enter an 11-digit mobile number like 01712345678.';
         }
-        if (strlen($password) < 8 || !preg_match('/[A-Za-z]/', $password) || !preg_match('/\d/', $password)) {
-            $errors['password'] = 'Password needs at least 8 characters with letters and digits.';
+        if (strlen($password) < 8 || strlen($password) > 72 || !preg_match('/[A-Za-z]/', $password) || !preg_match('/\d/', $password)) {
+            $errors['password'] = 'Password needs 8 to 72 characters with letters and digits.';
         }
         if ($errors !== []) {
             throw new ValidationException($errors);
