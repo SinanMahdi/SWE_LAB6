@@ -89,10 +89,10 @@ with the payment pending.
 
 | Suite | Command | Result at the last run |
 |-------|---------|------------------------|
-| PHP unit + integration | `cd backend; vendor/bin/phpunit` (integration needs `TEST_DB_DSN`) | 131 tests, 407 assertions, 92.1 % line coverage (PCOV) |
+| PHP unit + integration | `cd backend; vendor/bin/phpunit` (integration needs `TEST_DB_DSN`) | 132 tests, 409 assertions, 92.3 % line coverage (PCOV) |
 | Flutter unit + widget | `cd app; flutter test --coverage` | 58 tests, 81.1 % line coverage |
 | Selenium E2E | serve the web build on :8080 and the API on :8000, then `cd e2e; pytest` | 8 tests |
-| API contract | `st run backend/public/openapi.yaml --url http://localhost:8000 -H "Authorization: Bearer <token>"` | 1087 generated cases, 0 failures |
+| API contract | `st run backend/public/openapi.yaml --url http://localhost:8000 -H "Authorization: Bearer <token>"` | 0 failures (about 1,100 generated cases per run; also runs in CI on every PR) |
 
 Unit tests isolate external dependencies with test doubles: PHPUnit mocks for
 repositories (database), `BkashClient` (payment network), `SmsSender` (SMS
