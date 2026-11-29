@@ -9,6 +9,7 @@ use HealthFinder\Http\Authenticator;
 use HealthFinder\Http\HttpException;
 use HealthFinder\Shared\BusinessRuleException;
 use HealthFinder\Shared\Clock;
+use HealthFinder\Shared\Input;
 use HealthFinder\Shared\ValidationException;
 
 /**
@@ -38,9 +39,9 @@ final class AuthService implements Authenticator
      */
     public function register(array $input): array
     {
-        $name = trim((string) ($input['name'] ?? ''));
-        $phone = trim((string) ($input['phone'] ?? ''));
-        $password = (string) ($input['password'] ?? '');
+        $name = Input::string($input, 'name');
+        $phone = Input::string($input, 'phone');
+        $password = Input::string($input, 'password', trim: false);
 
         $errors = [];
         if (mb_strlen($name) < 2 || mb_strlen($name) > 80) {
@@ -49,8 +50,9 @@ final class AuthService implements Authenticator
         if (!self::isBangladeshMobile($phone)) {
             $errors['phone'] = 'Enter an 11-digit mobile number like 01712345678.';
         }
-        if (strlen($password) < 8 || !preg_match('/[A-Za-z]/', $password) || !preg_match('/\d/', $password)) {
-            $errors['password'] = 'Password needs at least 8 characters with letters and digits.';
+        // minimum in characters (as the contract says), maximum in bytes (bcrypt reads 72 bytes)
+        if (mb_strlen($password) < 8 || strlen($password) > 72 || !preg_match('/[A-Za-z]/', $password) || !preg_match('/\d/', $password)) {
+            $errors['password'] = 'Password needs 8 to 72 characters with letters and digits.';
         }
         if ($errors !== []) {
             throw new ValidationException($errors);
@@ -70,8 +72,8 @@ final class AuthService implements Authenticator
      */
     public function login(array $input): array
     {
-        $phone = trim((string) ($input['phone'] ?? ''));
-        $password = (string) ($input['password'] ?? '');
+        $phone = Input::string($input, 'phone');
+        $password = Input::string($input, 'password', trim: false);
 
         $user = $phone === '' ? null : $this->users->findByPhone($phone);
         if ($user === null || !password_verify($password, $user->passwordHash)) {

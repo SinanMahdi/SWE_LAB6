@@ -1,0 +1,615 @@
+openapi: 3.0.3
+info:
+  title: HealthFinder API
+  version: 2.0.0
+  description: |
+    REST API behind the HealthFinder Flutter app: doctor and hospital directory
+    for Bangladesh, patient accounts, serial-based appointments, sandbox payments
+    and notifications.
+
+    * All bodies are JSON. Errors always look like `{"error": {"code", "message", "fields?"}}`.
+    * Protected operations need `Authorization: Bearer <token>` from `/api/auth/login`.
+    * Money is integer **poisha** (1 taka = 100 poisha); consultation fees are whole taka.
+    * Payments use sandbox gateways only. bKash wallet `01700000000` and card
+      `4000 0000 0000 0002` simulate declines.
+  contact:
+    name: HealthFinder (CSE 3206 project)
+servers:
+  - url: http://localhost:8000
+    description: php -S localhost:8000 -t public public/index.php
+  - url: http://localhost/healthfinder/backend/public
+    description: XAMPP (Apache)
+tags:
+  - name: System
+  - name: Directory
+    description: Module 2 and 3 - doctors and hospitals
+  - name: Auth
+    description: Module 1 - patient accounts
+  - name: Appointments
+    description: Module 4 - serial booking
+  - name: Payments
+    description: Module 5 - fee quote and payment
+  - name: Notifications
+    description: Module 6 - in-app inbox
+
+paths:
+  /api/health:
+    get:
+      tags: [System]
+      summary: Service and database status
+      operationId: health
+      responses:
+        '200':
+          description: API is up
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, service, database]
+                properties:
+                  status: {type: string, enum: [ok]}
+                  service: {type: string}
+                  database: {type: string, enum: [up, down]}
+
+  /api/doctors:
+    get:
+      tags: [Directory]
+      summary: Search doctors
+      description: All filters are optional and combine with AND. `name` is a case-insensitive substring.
+      operationId: searchDoctors
+      parameters:
+        - $ref: '#/components/parameters/Division'
+        - $ref: '#/components/parameters/District'
+        - name: speciality
+          in: query
+          schema: {$ref: '#/components/schemas/Speciality'}
+        - $ref: '#/components/parameters/Name'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+      responses:
+        '200':
+          description: One page of doctors
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data: {type: array, items: {$ref: '#/components/schemas/Doctor'}}
+                  meta: {$ref: '#/components/schemas/PageMeta'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+
+  /api/doctors/{id}:
+    get:
+      tags: [Directory]
+      summary: One doctor with the weekly chamber schedule
+      operationId: getDoctor
+      parameters:
+        - $ref: '#/components/parameters/DoctorId'
+      responses:
+        '200':
+          description: The doctor
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {$ref: '#/components/schemas/Doctor'}
+        '404': {$ref: '#/components/responses/NotFound'}
+
+  /api/doctors/{id}/availability:
+    get:
+      tags: [Appointments]
+      summary: Next open chamber days (14 days) with free serials
+      operationId: getAvailability
+      parameters:
+        - $ref: '#/components/parameters/DoctorId'
+      responses:
+        '200':
+          description: Open days; closed and full days are left out
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {type: array, items: {$ref: '#/components/schemas/AvailableDay'}}
+        '404': {$ref: '#/components/responses/NotFound'}
+
+  /api/hospitals:
+    get:
+      tags: [Directory]
+      summary: Search hospitals
+      operationId: searchHospitals
+      parameters:
+        - $ref: '#/components/parameters/Division'
+        - $ref: '#/components/parameters/District'
+        - $ref: '#/components/parameters/Name'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+      responses:
+        '200':
+          description: One page of hospitals
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data: {type: array, items: {$ref: '#/components/schemas/Hospital'}}
+                  meta: {$ref: '#/components/schemas/PageMeta'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+
+  /api/hospitals/{id}:
+    get:
+      tags: [Directory]
+      summary: One hospital
+      operationId: getHospital
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: string, example: H001}
+      responses:
+        '200':
+          description: The hospital
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {$ref: '#/components/schemas/Hospital'}
+        '404': {$ref: '#/components/responses/NotFound'}
+
+  /api/auth/register:
+    post:
+      tags: [Auth]
+      summary: Create a patient account and log in
+      operationId: register
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, phone, password]
+              properties:
+                name: {type: string, minLength: 2, maxLength: 80, description: 'trimmed; any script (e.g. Bangla) allowed', example: Demo Patient}
+                phone: {type: string, pattern: '^01[3-9][0-9]{8}$', example: '01712345678'}
+                password:
+                  type: string
+                  minLength: 8
+                  maxLength: 72
+                  description: at least 8 characters with both letters and digits
+                  pattern: '^[\s\S]*([A-Za-z][\s\S]*[0-9]|[0-9][\s\S]*[A-Za-z])[\s\S]*$'
+                  example: demo1234
+      responses:
+        '201': {$ref: '#/components/responses/Session'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '409': {$ref: '#/components/responses/RuleBroken'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+
+  /api/auth/login:
+    post:
+      tags: [Auth]
+      summary: Log in with phone and password
+      operationId: login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone, password]
+              properties:
+                phone: {type: string, example: '01712345678'}
+                password: {type: string, example: demo1234}
+      responses:
+        '200': {$ref: '#/components/responses/Session'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+
+  /api/auth/me:
+    get:
+      tags: [Auth]
+      summary: The logged-in user
+      operationId: me
+      security: [{bearerAuth: []}]
+      responses:
+        '200':
+          description: Current user
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {$ref: '#/components/schemas/User'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+
+  /api/auth/logout:
+    post:
+      tags: [Auth]
+      summary: Revoke the current token
+      operationId: logout
+      security: [{bearerAuth: []}]
+      responses:
+        '204': {description: Logged out}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+
+  /api/appointments:
+    get:
+      tags: [Appointments]
+      summary: My appointments, newest date first
+      operationId: myAppointments
+      security: [{bearerAuth: []}]
+      responses:
+        '200':
+          description: The patient's appointments
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {type: array, items: {$ref: '#/components/schemas/Appointment'}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+    post:
+      tags: [Appointments]
+      summary: Take a serial with a doctor on a date
+      description: |
+        Rules (409 codes): DATE_IN_PAST, TOO_FAR_AHEAD (over 30 days), CHAMBER_CLOSED,
+        TOO_LATE_TODAY, ALREADY_BOOKED (one per patient/doctor/day), DAY_FULL.
+      operationId: bookAppointment
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [doctorId, date]
+              properties:
+                doctorId: {type: string, example: B001}
+                date: {type: string, format: date, example: '2026-12-05'}
+      responses:
+        '201':
+          description: Serial booked
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {$ref: '#/components/schemas/Appointment'}
+          links:
+            QuoteFee:
+              operationId: quoteFee
+              parameters: {id: '$response.body#/data/id'}
+              description: The new appointment's id is the `id` of the fee quote
+            Pay:
+              operationId: pay
+              parameters: {id: '$response.body#/data/id'}
+            Cancel:
+              operationId: cancelAppointment
+              parameters: {id: '$response.body#/data/id'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/RuleBroken'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+
+  /api/appointments/{id}/cancel:
+    post:
+      tags: [Appointments]
+      summary: Cancel one of my upcoming serials
+      operationId: cancelAppointment
+      security: [{bearerAuth: []}]
+      parameters:
+        - $ref: '#/components/parameters/AppointmentId'
+      responses:
+        '200':
+          description: Cancelled
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {$ref: '#/components/schemas/Appointment'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/RuleBroken'}
+
+  /api/appointments/{id}/fee:
+    get:
+      tags: [Payments]
+      summary: Fee quote (standard, or half for a follow-up within 30 days)
+      operationId: quoteFee
+      security: [{bearerAuth: []}]
+      parameters:
+        - $ref: '#/components/parameters/AppointmentId'
+      responses:
+        '200':
+          description: Amount to pay
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {$ref: '#/components/schemas/FeeQuote'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+
+  /api/appointments/{id}/pay:
+    post:
+      tags: [Payments]
+      summary: Pay for a serial (sandbox gateways)
+      description: 409 codes are NOT_PAYABLE, ALREADY_PAID and PAYMENT_DECLINED.
+      operationId: pay
+      security: [{bearerAuth: []}]
+      parameters:
+        - $ref: '#/components/parameters/AppointmentId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [method]
+              properties:
+                method: {type: string, enum: [bkash, card, cash]}
+                wallet: {type: string, nullable: true, description: bKash wallet (method bkash), example: '01712345678'}
+                cardNumber: {type: string, nullable: true, description: Card number (method card), example: '4242424242424242'}
+      responses:
+        '201':
+          description: Paid, or pending for cash at the chamber
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {$ref: '#/components/schemas/Payment'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/RuleBroken'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+
+  /api/notifications:
+    get:
+      tags: [Notifications]
+      summary: My notifications, newest first (max 100)
+      operationId: myNotifications
+      security: [{bearerAuth: []}]
+      responses:
+        '200':
+          description: Inbox
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: {type: array, items: {$ref: '#/components/schemas/Notification'}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+
+  /api/notifications/{id}/read:
+    post:
+      tags: [Notifications]
+      summary: Mark one notification as read
+      operationId: markNotificationRead
+      security: [{bearerAuth: []}]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer, minimum: 1}
+      responses:
+        '204': {description: Marked as read}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: Token from /api/auth/login or /api/auth/register (valid 7 days)
+
+  parameters:
+    DoctorId:
+      name: id
+      in: path
+      required: true
+      schema: {type: string, example: B001}
+    AppointmentId:
+      name: id
+      in: path
+      required: true
+      schema: {type: integer, minimum: 1}
+    Division:
+      name: division
+      in: query
+      schema: {type: string, enum: [barisal, chattogram, dhaka, khulna, mymensingh, rajshahi, rangpur, sylhet]}
+    District:
+      name: district
+      in: query
+      description: District code such as rajshahi or coxs_bazar; must belong to the division when both are given
+      schema: {type: string, example: rajshahi}
+    Name:
+      name: name
+      in: query
+      schema: {type: string, maxLength: 50}
+    Page:
+      name: page
+      in: query
+      schema: {type: integer, minimum: 1, maximum: 10000, default: 1}
+    PerPage:
+      name: perPage
+      in: query
+      schema: {type: integer, minimum: 1, maximum: 50, default: 20}
+
+  responses:
+    Session:
+      description: Logged in
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data:
+                type: object
+                required: [token, user]
+                properties:
+                  token: {type: string}
+                  user: {$ref: '#/components/schemas/User'}
+    BadRequest:
+      description: Body is not a JSON object
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    Unauthorized:
+      description: Missing, expired or wrong credentials
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    NotFound:
+      description: No such record (or it belongs to someone else)
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    RuleBroken:
+      description: A business rule refused the request; error.code names the rule
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    ValidationFailed:
+      description: Some fields are invalid; error.fields says which
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: {type: string, example: VALIDATION_FAILED}
+            message: {type: string}
+            fields:
+              type: object
+              additionalProperties: {type: string}
+    PageMeta:
+      type: object
+      required: [page, perPage, total]
+      properties:
+        page: {type: integer, minimum: 1}
+        perPage: {type: integer, minimum: 1, maximum: 50}
+        total: {type: integer, minimum: 0}
+    Speciality:
+      type: string
+      enum: [cardiologist, dermatologist, endocrinologist, ent_specialist, gastroenterologist,
+             general_physician, general_surgeon, gynecologist, hematologist, hepatologist,
+             infectious_disease_specialist, internal_medicine_specialist, nephrologist,
+             neurologist, neurosurgeon, obstetrician, oncologist, ophthalmologist,
+             orthopedic_surgeon, pediatrician, plastic_surgeon, psychiatrist, pulmonologist,
+             radiologist, rheumatologist, sexologist, urologist, venereologist]
+    ChamberSession:
+      type: object
+      required: [weekday, start, end]
+      properties:
+        weekday: {type: integer, minimum: 1, maximum: 7, description: 'ISO-8601: 1 = Monday ... 7 = Sunday'}
+        start: {type: string, pattern: '^[0-2][0-9]:[0-5][0-9]$', example: '09:00'}
+        end: {type: string, pattern: '^[0-2][0-9]:[0-5][0-9]$', example: '13:00'}
+    Doctor:
+      type: object
+      required: [id, name, division, district, speciality, contact, degrees, chamberDetails, consultationFee, dailyCapacity, schedule]
+      properties:
+        id: {type: string, example: B001}
+        name: {type: string, example: Dr. Jamal Uddin}
+        division: {type: string}
+        district: {type: string}
+        speciality: {$ref: '#/components/schemas/Speciality'}
+        contact: {type: string}
+        degrees: {type: string, example: 'MBBS, FCPS (Cardiology)'}
+        chamberDetails: {type: string}
+        consultationFee: {type: integer, description: whole taka, example: 500}
+        dailyCapacity: {type: integer, example: 20}
+        schedule: {type: array, items: {$ref: '#/components/schemas/ChamberSession'}}
+    Hospital:
+      type: object
+      required: [id, name, division, district, address, contact, email, website]
+      properties:
+        id: {type: string, example: H001}
+        name: {type: string}
+        division: {type: string}
+        district: {type: string}
+        address: {type: string}
+        contact: {type: string}
+        email: {type: string, nullable: true}
+        website: {type: string, nullable: true}
+    User:
+      type: object
+      required: [id, name, phone]
+      properties:
+        id: {type: integer}
+        name: {type: string}
+        phone: {type: string}
+    AvailableDay:
+      type: object
+      required: [date, weekday, start, end, remaining]
+      properties:
+        date: {type: string, format: date}
+        weekday: {type: integer, minimum: 1, maximum: 7}
+        start: {type: string}
+        end: {type: string}
+        remaining: {type: integer, minimum: 1}
+    Appointment:
+      type: object
+      required: [id, doctorId, doctorName, date, serial, reportingTime, status, fee]
+      properties:
+        id: {type: integer}
+        doctorId: {type: string}
+        doctorName: {type: string}
+        date: {type: string, format: date}
+        serial: {type: integer, minimum: 1}
+        reportingTime: {type: string, nullable: true, example: '09:30', description: 'chamber start + 15 min per earlier serial'}
+        status: {type: string, enum: [booked, confirmed, cancelled]}
+        fee: {type: integer, description: whole taka}
+    FeeQuote:
+      type: object
+      required: [policy, amountPoisha]
+      properties:
+        policy: {type: string, enum: [standard, follow_up]}
+        amountPoisha: {type: integer, example: 50000}
+    Payment:
+      type: object
+      required: [id, appointmentId, method, amountPoisha, status, reference, policy]
+      properties:
+        id: {type: integer}
+        appointmentId: {type: integer}
+        method: {type: string, enum: [bkash, card, cash]}
+        amountPoisha: {type: integer}
+        status: {type: string, enum: [paid, pending, declined]}
+        reference: {type: string, nullable: true}
+        policy: {type: string, enum: [standard, follow_up]}
+    Notification:
+      type: object
+      required: [id, title, body, read, createdAt]
+      properties:
+        id: {type: integer}
+        title: {type: string}
+        body: {type: string}
+        read: {type: boolean}
+        createdAt: {type: string, example: '2026-12-01 10:00:00'}

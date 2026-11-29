@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace HealthFinder\Payments;
 
 use HealthFinder\Auth\AuthService;
+use HealthFinder\Shared\Input;
 use HealthFinder\Shared\ValidationException;
 
 /**
@@ -22,7 +23,7 @@ final class BkashGatewayAdapter implements PaymentGateway
 
     public function charge(PaymentRequest $request): PaymentResult
     {
-        $wallet = trim((string) ($request->details['wallet'] ?? ''));
+        $wallet = Input::string($request->details, 'wallet');
         if (!AuthService::isBangladeshMobile($wallet)) {
             throw new ValidationException(['wallet' => 'Enter the 11-digit bKash wallet number.']);
         }

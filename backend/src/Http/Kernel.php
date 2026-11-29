@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace HealthFinder\Http;
 
 use Closure;
+use ErrorException;
 use HealthFinder\Shared\BusinessRuleException;
 use HealthFinder\Shared\NotFoundException;
 use HealthFinder\Shared\ValidationException;
@@ -35,6 +36,11 @@ final class Kernel
             return $this->withCors(new Response(204, null));
         }
 
+        // A PHP warning or notice must never be printed into a JSON body (it also
+        // leaked the server path); turn it into an exception -> JSON 500.
+        set_error_handler(static function (int $severity, string $message, string $file, int $line): bool {
+            throw new ErrorException($message, 0, $severity, $file, $line);
+        });
         try {
             $match = $this->router->match($request->method, $request->path);
             foreach ($match->params as $name => $value) {
@@ -53,7 +59,8 @@ final class Kernel
                 405 => 'METHOD_NOT_ALLOWED',
                 default => 'HTTP_ERROR',
             };
-            $response = $this->error($e->getCode(), $code, $e->getMessage(), $e->errors());
+            $response = $this->error($e->getCode(), $code, $e->getMessage(), $e->errors())
+                ->withHeaders($e->headers());
         } catch (ValidationException $e) {
             $response = $this->error(422, 'VALIDATION_FAILED', $e->getMessage(), $e->errors());
         } catch (BusinessRuleException $e) {
@@ -63,6 +70,8 @@ final class Kernel
         } catch (Throwable $e) {
             ($this->logger)('[healthfinder] ' . $e::class . ': ' . $e->getMessage());
             $response = $this->error(500, 'SERVER_ERROR', 'Something went wrong. Please try again.');
+        } finally {
+            restore_error_handler();
         }
 
         return $this->withCors($response);

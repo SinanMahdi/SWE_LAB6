@@ -40,7 +40,20 @@ final class App
     /** @param array<string, mixed> $config */
     public static function create(array $config, ?PDO $pdo = null): Kernel
     {
-        $pdo ??= ConnectionFactory::create($config['db']);
+        [$router, $auth] = self::build($config, $pdo ?? ConnectionFactory::create($config['db']));
+
+        return new Kernel($router, $auth, $config['cors_origin']);
+    }
+
+    /**
+     * Wires every module and returns the router plus the authenticator.
+     * Separate from create() so tests can inspect the real routes.
+     *
+     * @param array<string, mixed> $config
+     * @return array{0: Router, 1: AuthService}
+     */
+    public static function build(array $config, PDO $pdo): array
+    {
         $router = new Router();
         $clock = new SystemClock();
 
@@ -75,6 +88,6 @@ final class App
         }
         (new NotificationController($notifications))->register($router);
 
-        return new Kernel($router, $auth, $config['cors_origin']);
+        return [$router, $auth];
     }
 }

@@ -40,14 +40,14 @@ final class Router
     public function match(string $method, string $path): RouteMatch
     {
         $path = $path === '/' ? '/' : rtrim($path, '/');
-        $pathExists = false;
+        $allowed = [];
 
         foreach ($this->routes as $route) {
             if (!preg_match($route['regex'], $path, $m)) {
                 continue;
             }
-            $pathExists = true;
             if ($route['method'] !== strtoupper($method)) {
+                $allowed[] = $route['method'];
                 continue;
             }
             $params = array_filter($m, 'is_string', ARRAY_FILTER_USE_KEY);
@@ -55,7 +55,9 @@ final class Router
             return new RouteMatch($route['handler'], array_map('urldecode', $params), $route['auth']);
         }
 
-        throw $pathExists ? HttpException::methodNotAllowed() : HttpException::notFound('No route for ' . $path);
+        throw $allowed !== []
+            ? HttpException::methodNotAllowed(array_values(array_unique($allowed)))
+            : HttpException::notFound('No route for ' . $path);
     }
 
     public function dispatch(Request $request): Response
@@ -72,5 +74,11 @@ final class Router
     public function routes(): array
     {
         return array_map(fn (array $r) => [$r['method'], $r['pattern']], $this->routes);
+    }
+
+    /** @return list<array{method: string, path: string, auth: bool}> used by the OpenAPI contract test */
+    public function describe(): array
+    {
+        return array_map(fn (array $r) => ['method' => $r['method'], 'path' => $r['pattern'], 'auth' => $r['auth']], $this->routes);
     }
 }

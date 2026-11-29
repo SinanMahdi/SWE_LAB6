@@ -3,3 +3,9 @@ RewriteEngine On
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteRule ^ index.php [QSA,L]
 CGIPassAuth On
+
+# Apache + mod_php (XAMPP): same settings as .user.ini
+<IfModule php_module>
+    php_flag display_errors off
+    php_flag enable_post_data_reading off
+</IfModule>

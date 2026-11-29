@@ -34,7 +34,7 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.2'
-          extensions: pdo_mysql
+          extensions: pdo_mysql, pdo_sqlite
           coverage: pcov
 
       - name: Install dependencies
@@ -52,6 +52,82 @@ jobs:
         with:
           name: backend-test-report
           path: backend/coverage/
+
+  api-contract:
+    name: API contract - OpenAPI validation and Schemathesis
+    runs-on: ubuntu-latest
+    needs: backend
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: healthfinder
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      DB_DSN: mysql:host=127.0.0.1;port=3306;dbname=healthfinder;charset=utf8mb4
+      DB_USER: root
+      DB_PASSWORD: root
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo_mysql
+          coverage: none
+
+      - name: Install backend
+        working-directory: backend
+        run: composer install --no-interaction --no-progress --prefer-dist --no-dev
+
+      - name: Create schema and load the v1 directory data
+        working-directory: backend
+        run: php bin/migrate.php --fresh
+
+      - name: Start the API
+        working-directory: backend
+        run: |
+          php -d display_errors=stderr -d enable_post_data_reading=0 \
+              -S 127.0.0.1:8000 -t public public/index.php > ../api.log 2>&1 &
+          for i in $(seq 1 30); do curl -fs http://127.0.0.1:8000/api/health && break; sleep 1; done
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Install contract-testing tools
+        run: pip install "schemathesis==4.34.4" "openapi-spec-validator==0.9.0"
+
+      - name: Validate openapi.yaml
+        run: openapi-spec-validator backend/public/openapi.yaml
+
+      - name: Log in a test user
+        run: |
+          TOKEN=$(curl -fs -X POST http://127.0.0.1:8000/api/auth/register \
+            -H 'Content-Type: application/json' \
+            -d '{"name":"CI Bot","phone":"01799999999","password":"cipass123"}' \
+            | python -c "import json,sys; print(json.load(sys.stdin)['data']['token'])")
+          echo "::add-mask::$TOKEN"
+          echo "API_TOKEN=$TOKEN" >> "$GITHUB_ENV"
+
+      - name: Schemathesis (settings in schemathesis.toml)
+        run: |
+          st run backend/public/openapi.yaml --url http://127.0.0.1:8000 \
+            -H "Authorization: Bearer $API_TOKEN" \
+            --report junit --report-dir st-report
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: api-contract-report
+          path: |
+            st-report/
+            api.log
 
   flutter:
     name: Flutter app - analyze and test with coverage
