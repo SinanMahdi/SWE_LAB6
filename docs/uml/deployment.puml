@@ -1,0 +1,39 @@
+@startuml deployment
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+title HealthFinder v2 - components and deployment
+
+node "Phone (Android) / Browser" as client {
+  component "Flutter app\n(screens, AppScope,\nrepositories, ApiClient)" as flutter
+}
+
+node "Server: XAMPP (Apache + PHP 8.2)\nor php -S in dev/CI" as server {
+  component "public/index.php\nfront controller" as front
+  component "Kernel + Router\n(CORS, auth, JSON errors)" as kernel
+  component "Modules: Auth, Directory,\nAppointments, Payments,\nNotifications" as modules
+  file "openapi.yaml +\n/docs (Swagger UI)" as spec
+}
+
+database "MySQL / MariaDB\nusers, auth_tokens, doctors,\ndoctor_schedules, hospitals,\nappointments, payments,\nnotifications" as db
+
+cloud "bKash API\n(sandbox client)" as bkash
+cloud "SMS gateway\n(log file in dev)" as sms
+
+node "GitHub Actions CI" as ci {
+  component "PHPUnit + PCOV" as phpunit
+  component "flutter analyze / test" as ftest
+  component "Schemathesis\n(contract fuzzing)" as st
+  component "Selenium + Chrome\n(E2E)" as sel
+}
+
+flutter --> front : HTTPS + JSON\nBearer token
+front --> kernel
+kernel --> modules
+modules --> db : PDO\n(prepared statements)
+modules ..> bkash : PaymentGateway\n(Adapter)
+modules ..> sms : SmsSender\n(Observer)
+st ..> spec : reads
+st ..> front : generated requests
+sel ..> flutter : drives web build
+@enduml

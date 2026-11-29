@@ -1,0 +1,112 @@
+@startuml class_diagram
+!pragma layout smetana
+left to right direction
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #37474F
+  ArrowColor #37474F
+}
+title Class diagram A - core: HTTP layer, accounts, directory, appointments
+
+package "Http" {
+  class Kernel {
+    +handle(Request): Response
+  }
+  class Router {
+    +get(pattern, handler, auth)
+    +post(pattern, handler, auth)
+    +match(method, path): RouteMatch
+    +describe(): list
+  }
+  interface Authenticator {
+    +userIdForToken(token): ?int
+  }
+}
+
+package "Auth (module 1)" {
+  class AuthService {
+    +register(input): session
+    +login(input): session
+    +logout(token)
+  }
+  interface UserRepository {
+    +findByPhone(phone): ?User
+    +create(name, phone, hash): User
+  }
+  interface TokenRepository {
+    +store(hash, userId, expiresAt)
+    +userIdFor(hash, now): ?int
+  }
+  class User {
+    +id: int
+    +name: string
+    +phone: string
+  }
+}
+
+package "Directory (modules 2 and 3)" {
+  interface DoctorRepository {
+    +search(SearchCriteria): Page
+    +find(id): ?Doctor
+  }
+  class Doctor {
+    +id: string
+    +speciality: string
+    +consultationFee: int
+    +dailyCapacity: int
+    +schedule: map
+    +worksOn(weekday): bool
+  }
+  class SearchCriteria {
+    +{static} fromQuery(query)
+  }
+  interface HospitalRepository
+  class Hospital
+}
+
+package "Appointments (module 4)" {
+  class AppointmentService {
+    +book(patientId, input): Appointment
+    +availability(doctorId, days): list
+    +cancel(patientId, id): Appointment
+  }
+  class Appointment {
+    +serial: int
+    +status: booked | confirmed | cancelled
+    +fee: int
+    +reportingTime: string
+  }
+  interface AppointmentRepository {
+    +add(patient, doctor, date, fee)
+    +countActive(doctor, date): int
+    +find(id): ?Appointment
+  }
+}
+
+interface Clock {
+  +now(): DateTimeImmutable
+}
+class "EventDispatcher (see diagram B)" as EventDispatcher <<Subject>>
+
+Kernel o-- Router
+Kernel --> Authenticator
+AuthService ..|> Authenticator
+AuthService --> UserRepository
+AuthService --> TokenRepository
+AuthService --> Clock
+UserRepository ..> User
+DoctorRepository ..> Doctor
+DoctorRepository ..> SearchCriteria
+HospitalRepository ..> Hospital
+AppointmentService --> DoctorRepository
+AppointmentService --> AppointmentRepository
+AppointmentService --> Clock
+AppointmentService --> EventDispatcher : publishes events
+AppointmentRepository ..> Appointment
+
+@enduml

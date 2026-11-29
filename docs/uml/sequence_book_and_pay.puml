@@ -1,0 +1,49 @@
+@startuml sequence_book_and_pay
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+autonumber
+title Book a serial and pay with bKash
+
+actor Patient
+participant "Flutter app" as App
+participant "Kernel" as K
+participant "AppointmentService" as AS
+participant "AppointmentRepository" as AR
+participant "EventDispatcher" as ED
+participant "InAppNotifier /\nSmsNotifier" as N
+participant "PaymentService" as PS
+participant "PaymentGatewayFactory" as F
+participant "BkashGatewayAdapter" as BA
+participant "BkashClient" as BC
+
+Patient -> App : pick day, Confirm booking
+App -> K : POST /api/appointments {doctorId, date}
+K -> K : check bearer token
+K -> AS : book(patientId, input)
+AS -> AS : date rules, chamber day,\nduplicate, capacity
+AS -> AR : add(patient, doctor, date, fee)
+AR --> AS : {id, serial}
+AS -> ED : dispatch(AppointmentBooked)
+ED -> N : handle(event)
+N --> Patient : "Serial 3 booked" (inbox + SMS)
+AS --> App : 201 {serial, reportingTime}
+
+Patient -> App : Pay now (bKash wallet)
+App -> K : POST /api/appointments/{id}/pay
+K -> PS : pay(patientId, id, input)
+PS -> PS : choose FeePolicy\n(standard / follow-up)
+PS -> F : create("bkash")
+F --> PS : BkashGatewayAdapter
+PS -> BA : charge(PaymentRequest)
+BA -> BC : createPayment(amount "500.00")
+BC --> BA : paymentID
+BA -> BC : executePayment(paymentID)
+BC --> BA : Completed, trxID
+BA --> PS : PaymentResult.paid(trxID)
+PS -> AR : updateStatus(id, confirmed)
+PS -> ED : dispatch(PaymentCompleted)
+ED -> N : handle(event)
+PS --> App : 201 {status: paid, amountPoisha}
+App --> Patient : "Payment successful"
+@enduml
