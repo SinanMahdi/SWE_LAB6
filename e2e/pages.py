@@ -15,6 +15,7 @@ from pathlib import Path
 
 from selenium.common.exceptions import StaleElementReferenceException
 from selenium.webdriver.common.by import By
+from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.remote.webdriver import WebDriver
 from selenium.webdriver.remote.webelement import WebElement
 from selenium.webdriver.support import expected_conditions as EC
@@ -60,10 +61,35 @@ class Page:
     def field(self, label: str) -> WebElement:
         return self.wait.until(EC.element_to_be_clickable((By.CSS_SELECTOR, f"input[aria-label='{label}']")))
 
-    def type(self, label: str, value: str) -> None:
-        el = self.field(label)
-        el.click()
-        el.send_keys(value)
+    def type(self, label: str, value: str, attempts: int = 3) -> None:
+        """Type into a field, then read the value back and type again if it is wrong.
+
+        On GitHub's runners Flutter sometimes dropped the keys: the phone number
+        was typed, yet the field was empty when "Register" was pressed, so the
+        registration test timed out (main after PR 16). Locally it never happened.
+        """
+        for _ in range(attempts):
+            try:
+                el = self.field(label)
+                el.click()
+                if el.get_property("value"):
+                    el.send_keys(Keys.CONTROL, "a")
+                    el.send_keys(Keys.BACKSPACE)
+                el.send_keys(value)
+            except StaleElementReferenceException:
+                pass
+            time.sleep(0.3)  # give Flutter time to rebuild before checking
+            if self.value_of(label) == value:
+                return
+        raise AssertionError(f"could not type {value!r} into {label!r}")
+
+    def value_of(self, label: str) -> str:
+        for _ in range(3):
+            try:
+                return self.field(label).get_property("value") or ""
+            except StaleElementReferenceException:
+                time.sleep(0.3)
+        return ""
 
     def wait_for_text(self, text: str) -> WebElement:
         xpath = (f"//flt-semantics[contains(normalize-space(.), \"{text}\") "
