@@ -10,8 +10,10 @@ All locators live here, so a UI change means editing one class, not every test.
 from __future__ import annotations
 
 import random
+import time
 from pathlib import Path
 
+from selenium.common.exceptions import StaleElementReferenceException
 from selenium.webdriver.common.by import By
 from selenium.webdriver.remote.webdriver import WebDriver
 from selenium.webdriver.remote.webelement import WebElement
@@ -35,7 +37,25 @@ class Page:
         return self.wait.until(EC.element_to_be_clickable((By.XPATH, xpath)))
 
     def tap(self, text: str) -> None:
-        self.button(text).click()
+        self.click_fresh(lambda: self.button(text))
+
+    @staticmethod
+    def click_fresh(find, attempts: int = 5) -> None:
+        """Find and click, again if the element went stale in between.
+
+        Flutter rebuilds its semantics DOM after a state change (e.g. choosing
+        a day chip), so an element found a moment ago can be replaced before
+        the click lands. On GitHub's runners this failed the booking test on
+        PR 15 every time; locally it never did.
+        """
+        for attempt in range(attempts):
+            try:
+                find().click()
+                return
+            except StaleElementReferenceException:
+                if attempt == attempts - 1:
+                    raise
+                time.sleep(0.5)  # let Flutter finish rebuilding, then look again
 
     def field(self, label: str) -> WebElement:
         return self.wait.until(EC.element_to_be_clickable((By.CSS_SELECTOR, f"input[aria-label='{label}']")))
@@ -119,7 +139,7 @@ class ResultsPage(Page):
 
     def open_first(self) -> "DoctorDetailsPage":
         self.wait.until(lambda d: self.cards())
-        self.cards()[0].click()
+        self.click_fresh(lambda: self.cards()[0])
         details = DoctorDetailsPage(self.d, self.shots)
         details.button("Book an Appointment")
         return details
@@ -139,9 +159,8 @@ class BookingPage(Page):
 
     def pick_last_open_day(self) -> str:
         # The last chip is days ahead, so the test never depends on today's chamber hours.
-        chip = self.day_chips()[-1]
-        label = (chip.get_attribute("aria-label") or "").split("\n")[0]
-        chip.click()
+        label = (self.day_chips()[-1].get_attribute("aria-label") or "").split("\n")[0]
+        self.click_fresh(lambda: self.day_chips()[-1])
         return label
 
     def confirm(self) -> None:
