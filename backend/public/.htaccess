@@ -1,6 +1,9 @@
-# Apache (XAMPP): send every request that is not a real file to index.php
+# Apache (XAMPP): send every request that is not a real file or folder
+# (e.g. docs/ with Swagger UI) to index.php
 RewriteEngine On
+DirectoryIndex index.html index.php
 RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^ index.php [QSA,L]
 CGIPassAuth On
 
