@@ -60,6 +60,8 @@ final class AuthServiceTest extends TestCase
         yield 'password without digit' => [['name' => 'Rafi', 'phone' => '01712345678', 'password' => 'abcdefgh'], 'password'];
         // bcrypt silently ignores bytes after 72, so longer passwords are refused (contract: maxLength 72)
         yield 'password over 72 bytes' => [['name' => 'Rafi', 'phone' => '01712345678', 'password' => str_repeat('a1', 37)], 'password'];
+        // Schemathesis in CI: 7 characters but 9 UTF-8 bytes passed strlen() >= 8; the contract counts characters
+        yield 'password of 7 characters in 9 bytes' => [['name' => 'Rafi', 'phone' => '01712345678', 'password' => "0A\u{e6}b\u{e8}c1"], 'password'];
     }
 
     /** @param array<string, string> $input */
