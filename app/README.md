@@ -1,16 +1,14 @@
-# healthfinder
+# HealthFinder Flutter app
 
-A new Flutter project.
+The mobile and web client of HealthFinder v2. See the [project README](../README.md)
+for setup, architecture and tests.
 
-## Getting Started
+```powershell
+flutter pub get
+flutter test --coverage
+flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:8000
+```
 
-This project is a starting point for a Flutter application.
-
-A few resources to get you started if this is your first Flutter project:
-
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Layout: `lib/core` (API client, session, dependency injection, validators),
+`lib/models`, `lib/repositories` (one per backend module), `lib/screens`,
+`lib/widgets`. Tests mirror this layout under `test/`.
